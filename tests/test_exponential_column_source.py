@@ -191,6 +191,30 @@ class TestExponentialColumnSourceInstantVsPulsed:
         np.testing.assert_allclose(t1, t2, rtol=1e-3)
 
 
+class TestExponentialColumnSourceConvergence:
+    """Check quadrature convergence validation."""
+
+    def test_default_n_quad_converges(self):
+        """Default n_quad=100 should give small convergence error."""
+        source = make_source()
+        rel_diff = source.check_convergence(0.0001, 0, 0, 1.0)
+        assert rel_diff < 0.01
+
+    def test_low_n_quad_has_larger_error(self):
+        """A very low n_quad should produce a larger convergence error."""
+        source = grheat.ExponentialColumnSource(mu_a=1000, xp=0, yp=0, n_quad=5)
+        rel_diff = source.check_convergence(0.0001, 0, 0, 1.0)
+        assert rel_diff > make_source().check_convergence(0.0001, 0, 0, 1.0)
+
+    def test_convergence_with_array_time(self):
+        """check_convergence should work with array time inputs."""
+        source = make_source()
+        t = np.array([0.5, 1, 2, 5])
+        rel_diff = source.check_convergence(0.0001, 0, 0, t)
+        assert isinstance(rel_diff, float)
+        assert rel_diff < 0.01
+
+
 class TestExponentialColumnSourceContinuousExtended:
     """Extended continuous-source tests."""
 

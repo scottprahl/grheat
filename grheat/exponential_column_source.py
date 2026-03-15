@@ -44,7 +44,24 @@ __all__ = ["ExponentialColumnSource"]
 
 
 class ExponentialColumnSource(HeatSource):
-    """Green's function solutions for an exponentially weighted vertical source column."""
+    """Green's function solutions for an exponentially weighted vertical source column.
+
+    Quadrature scheme
+    -----------------
+    The continuous exponential column is approximated by *N* discrete point
+    sources placed at depths ``z_k = (1/mu_a) * ln(2k)`` with weights that
+    capture the exponential decay.  The total quadrature weight sums to
+    ``(1/mu_a) * 2N/(2N+1)``, so the fraction of the integral captured is
+    ``2N/(2N+1)``.  Practical truncation errors:
+
+    * *N* = 10  ->  95.2 % of weight captured  (4.8 % truncation error)
+    * *N* = 50  ->  99.0 % of weight captured  (1.0 % truncation error)
+    * *N* = 100 ->  99.5 % of weight captured  (0.5 % truncation error)
+
+    The default ``n_quad=100`` is adequate for most applications.  Use
+    :meth:`check_convergence` to verify that the quadrature is sufficient for
+    a specific set of parameters.
+    """
 
     def __init__(
         self,
@@ -69,16 +86,19 @@ class ExponentialColumnSource(HeatSource):
             boundary: Boundary condition label stored on the instance.
                 Defaults to ``"infinite"``.
             n_quad: Number of quadrature points used to approximate the
-                exponentially distributed source depth. Defaults to ``100``.
+                exponentially distributed source depth.  Higher values improve
+                accuracy at the cost of computation time.  The weight
+                truncation error is ``1/(2N+1)``.  Defaults to ``100``.
+                See :meth:`check_convergence`.
         """
         super().__init__(tp=0, diffusivity=diffusivity, capacity=capacity, boundary=boundary)
         self.mu_a = validate_positive("mu_a", mu_a)
         self.xp = xp
         self.yp = yp
-        n_quad = validate_positive_int("n_quad", n_quad)
+        self.n_quad = validate_positive_int("n_quad", n_quad)
 
         # place source points for exponential quadrature
-        k = np.arange(1, n_quad + 1)
+        k = np.arange(1, self.n_quad + 1)
         self.zp = (1 / self.mu_a) * np.log(2 * k)
         self.point = Point(xp, yp, self.zp, boundary=self.boundary)
         self.weights = (1 / self.mu_a) * (1 / (2 * k - 1) - 1 / (2 * k + 1))
@@ -178,3 +198,44 @@ class ExponentialColumnSource(HeatSource):
             T = T + w * integrand
 
         return T * self.mu_a / self.capacity
+
+    def check_convergence(
+        self,
+        x: float,
+        y: float,
+        z: float,
+        t: float | np.ndarray,
+    ) -> float:
+        """Estimate quadrature convergence by comparing against a finer grid.
+
+        Computes the instantaneous temperature with the current ``n_quad`` and
+        with ``2 * n_quad``, then returns the maximum absolute relative
+        difference.  A return value below 0.01 (1 %) typically indicates
+        adequate convergence.
+
+        Args:
+            x: x-coordinate for temperature calculation [meters].
+            y: y-coordinate for temperature calculation [meters].
+            z: z-coordinate for temperature calculation [meters].
+            t: Time(s) at which to evaluate convergence [seconds].
+
+        Returns:
+            Maximum absolute relative difference between the two resolutions.
+        """
+        T_current = self.instantaneous(x, y, z, t)
+
+        finer = ExponentialColumnSource(
+            mu_a=self.mu_a,
+            xp=self.xp,
+            yp=self.yp,
+            diffusivity=self.diffusivity,
+            capacity=self.capacity,
+            boundary=self.boundary,
+            n_quad=2 * self.n_quad,
+        )
+        T_finer = finer.instantaneous(x, y, z, t)
+
+        with np.errstate(divide="ignore", invalid="ignore"):
+            rel_diff = np.where(T_finer == 0, 0.0, np.abs((T_current - T_finer) / T_finer))
+
+        return float(np.max(rel_diff))
