@@ -1,4 +1,5 @@
 .cache/
+.claude/
 .DS_Store
 .github/scripts/__pycache__/
 .jupyterlite.doit.db
@@ -15,3 +16,4 @@ grheat/.DS_Store
 grheat/__pycache__/
 grheat.egg-info/
 tests/__pycache__/
+uv.lock

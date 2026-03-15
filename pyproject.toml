@@ -6,6 +6,9 @@ build-backend = "setuptools.build_meta"
 packages = ["grheat"]
 include-package-data = false
 
+[tool.setuptools.package-data]
+grheat = ["py.typed"]
+
 [project]
 name = "grheat"
 authors = [{name = "Scott Prahl", email = "scott.prahl@oit.edu"}]
@@ -110,6 +113,7 @@ disable = [
     "too-many-statements",
     "unused-variable",
     "redefined-builtin",
+    "too-few-public-methods",
 ]
 
 [tool.ruff]
