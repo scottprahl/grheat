@@ -27,6 +27,8 @@ based on the mathematical formulations provided in Carslaw and Jaeger's work.
 More documentation at <https://grheat.readthedocs.io>
 """
 
+from __future__ import annotations
+
 import numpy as np
 import scipy.special
 
@@ -47,21 +49,21 @@ class Plane:
     capacity, and boundary condition can also be specified.
 
     Attributes:
-        zp (scalar or array): Depth of the xy-planar source [meters].
-        tp (scalar or array): Time of source impulse [seconds]. Default is 0.
-        diffusivity (scalar): Thermal diffusivity [m**2/s].
-        capacity (scalar): Volumetric heat capacity [J/degree/m**3].
-        boundary (str): Boundary condition, one of 'infinite', 'adiabatic', or 'zero'.
+        zp: Depth of the xy-planar source [meters].
+        tp: Time of source impulse [seconds]. Default is 0.
+        diffusivity: Thermal diffusivity [m**2/s].
+        capacity: Volumetric heat capacity [J/degree/m**3].
+        boundary: Boundary condition, one of 'infinite', 'adiabatic', or 'zero'.
     """
 
     def __init__(
         self,
-        zp,
-        tp=0,
-        diffusivity=water_thermal_diffusivity,
-        capacity=water_heat_capacity,
-        boundary="infinite",
-    ):
+        zp: float,
+        tp: float | np.ndarray = 0,
+        diffusivity: float = water_thermal_diffusivity,
+        capacity: float = water_heat_capacity,
+        boundary: str = "infinite",
+    ) -> None:
         """
         Initialize a Plane object for a planar heat source in an semi-infinite medium.
 
@@ -71,13 +73,13 @@ class Plane:
         in subsequent calculations of temperature rise due to the planar source.
 
         Args:
-            zp (scalar): Depth of the xy-planar source in meters.
-            tp (scalar, optional): Time of the source impulse in seconds. Defaults to 0.
-            diffusivity (scalar, optional): Thermal diffusivity of the medium in m**2/s.
-                Defaults to `water_thermal_diffusivity`.
-            capacity (scalar, optional): Volumetric heat capacity of the medium in J/degree/m**3.
-                Defaults to `water_heat_capacity`.
-            boundary (str, optional): Boundary condition of the medium.
+            zp: Depth of the xy-planar source [meters].
+            tp: Time of the source impulse [seconds]. Defaults to 0.
+            diffusivity: Thermal diffusivity of the medium [m**2/s].
+                Defaults to ``water_thermal_diffusivity``.
+            capacity: Volumetric heat capacity of the medium [J/degree/m**3].
+                Defaults to ``water_heat_capacity``.
+            boundary: Boundary condition of the medium.
                 Options include 'infinite', 'adiabatic', or 'zero'. Defaults to 'infinite'.
 
         Raises:
@@ -92,11 +94,11 @@ class Plane:
         if self.boundary not in ["infinite", "adiabatic", "zero"]:
             raise ValueError("boundary must be 'infinite', 'adiabatic', or 'zero'")
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Return a human-readable summary of planar-source properties.
 
         Returns:
-            str: Formatted planar-source configuration details.
+            Formatted planar-source configuration details.
         """
         return (
             f"Plane Properties:\n"
@@ -107,7 +109,7 @@ class Plane:
             f"boundary: {self.boundary}\n"
         )
 
-    def _instantaneous(self, z, t, tp):
+    def _instantaneous(self, z: float | np.ndarray, t: float, tp: float) -> float | np.ndarray:
         """
         Calculate the temperature rise due to a 1 J/m² instantaneous xy-planar source at time `t`.
 
@@ -121,12 +123,12 @@ class Plane:
         The method handles scalar and array input for the depth `z`.
 
         Args:
-            z (scalar or array): Depth(s) of desired temperature in meters.
-            t (scalar): Time of desired temperature in seconds.
-            tp (scalar): Time of source impulse in seconds.
+            z: Depth(s) of desired temperature [meters].
+            t: Time of desired temperature [seconds].
+            tp: Time of source impulse [seconds].
 
         Returns:
-            scalar or array: Temperature increase in °C at the specified depth(s) and time.
+            Temperature increase in °C at the specified depth(s) and time.
         """
         z2 = (z - self.zp) ** 2
         if t <= tp:
@@ -147,7 +149,7 @@ class Plane:
 
         return T
 
-    def instantaneous(self, z, t):
+    def instantaneous(self, z: float | np.ndarray, t: float | np.ndarray) -> float | np.ndarray:
         """
         Calculate the temperature rise due to a 1 J/m² instant xy-planar source.
 
@@ -162,14 +164,14 @@ class Plane:
         a NumPy array of temperature increases corresponding to each time value is returned.
 
         Args:
-            z (scalar or array): Depth(s) for desired temperature in meters.
-            t (scalar or array): Time(s) of desired temperature in seconds.
+            z: Depth(s) for desired temperature [meters].
+            t: Time(s) of desired temperature [seconds].
 
         Raises:
             ValueError: If both `t` and `tp` are arrays. One of them must be a scalar.
 
         Returns:
-            scalar or array: Temp increase in degrees Celsius at the depth(s) and time(s).
+            Temperature increase in degrees Celsius at the depth(s) and time(s).
 
         Example:
         .. code-block:: python
@@ -210,7 +212,7 @@ class Plane:
                         T[i] += self._instantaneous(z, tt, tp)
         return T
 
-    def _continuous(self, z, t):
+    def _continuous(self, z: float | np.ndarray, t: float) -> float | np.ndarray:
         """
         Calculate the temperature rise due to a continuous 1 W/m² xy-planar heat source.
 
@@ -219,13 +221,12 @@ class Plane:
         planar Green's function from 0 to `t` using Mathematica.
 
         Args:
-            z (scalar or array): Depth(s) at which the temperature is desired [meters].
-            t (scalar): Time(s) at which the temperature is evaluated [seconds].
+            z: Depth(s) at which the temperature is desired [meters].
+            t: Time at which the temperature is evaluated [seconds].
 
         Returns:
-            scalar or array: The temperature increase(s) at the specified depth(s)
-            and time(s) in degrees Celsius. The return type matches the input type (scalar
-            for scalar input, array for array input).
+            The temperature increase(s) at the specified depth(s)
+            and time in degrees Celsius.
         """
         dz = z - self.zp
         if t <= 0:
@@ -248,7 +249,7 @@ class Plane:
 
         return T
 
-    def continuous(self, z, t):
+    def continuous(self, z: float | np.ndarray, t: float | np.ndarray) -> float | np.ndarray:
         """
         Calculate the temperature rise due to a continuous 1W/m² xy-planar heat source.
 
@@ -258,13 +259,12 @@ class Plane:
         input for time `t`.
 
         Args:
-            z (scalar or array): Depth(s) at which the temperature is desired [meters].
-            t (scalar or array): Time(s) at which the temperature is evaluated [seconds].
+            z: Depth(s) at which the temperature is desired [meters].
+            t: Time(s) at which the temperature is evaluated [seconds].
 
         Returns:
-            scalar or array: The temperature increase(s) at the specified depth(s)
-            and time(s) in degrees Celsius. The return type matches the input type (scalar
-            for scalar input, array for array input).
+            The temperature increase(s) at the specified depth(s) and time(s)
+            in degrees Celsius.
 
         Example:
             .. code-block:: python
@@ -304,7 +304,7 @@ class Plane:
                         T[i] += self._continuous(z, tt - tp)
         return T
 
-    def pulsed(self, z, t, t_pulse):
+    def pulsed(self, z: float | np.ndarray, t: float | np.ndarray, t_pulse: float) -> float | np.ndarray:
         """
         Calculate the temperature rise due to a 1 J/m² pulsed xy-planar heat source.
 
@@ -312,14 +312,13 @@ class Plane:
         from time `t=tp` to `tp+t_pulse`.
 
         Args:
-            z (scalar or array): Depth(s) at which the temperature is desired [meters].
-            t (scalar or array): Time(s) at which the temperature is evaluated [seconds].
-            t_pulse (scalar): Duration of the heat pulse [seconds].
+            z: Depth(s) at which the temperature is desired [meters].
+            t: Time(s) at which the temperature is evaluated [seconds].
+            t_pulse: Duration of the heat pulse [seconds].
 
         Returns:
-            scalar or array: The temperature increase(s) at the specified depth(s)
-            and time(s) in degrees Celsius. The return type matches the input type (scalar
-            for scalar input, array for array input).
+            The temperature increase(s) at the specified depth(s) and time(s)
+            in degrees Celsius.
 
         Example:
             .. code-block:: python

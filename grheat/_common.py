@@ -8,30 +8,30 @@ water_heat_capacity = 4.184 * 1e6  # J/degree / m**3
 water_thermal_diffusivity = 0.14558 * 1e-6  # m**2/s
 
 
-def validate_positive(name, value):
+def validate_positive(name: str, value: float) -> float:
     """Return a validated positive scalar value.
 
     Args:
-        name (str): Parameter name used in error messages.
-        value (scalar): Value to validate.
+        name: Parameter name used in error messages.
+        value: Value to validate.
 
     Returns:
-        scalar: The original value when it is strictly positive.
+        The original value when it is strictly positive.
     """
     if value <= 0:
         raise ValueError(f"{name} must be positive")
     return value
 
 
-def validate_positive_int(name, value):
+def validate_positive_int(name: str, value: int) -> int:
     """Return a validated positive integer value.
 
     Args:
-        name (str): Parameter name used in error messages.
-        value (object): Value to validate.
+        name: Parameter name used in error messages.
+        value: Value to validate.
 
     Returns:
-        int: The validated integer value.
+        The validated integer value.
     """
     try:
         integer = operator.index(value)
@@ -43,14 +43,14 @@ def validate_positive_int(name, value):
     return integer
 
 
-def validate_pulse_duration(t_pulse):
+def validate_pulse_duration(t_pulse: float) -> float:
     """Validate a pulse duration before dividing by it.
 
     Args:
-        t_pulse (scalar): Pulse duration in seconds.
+        t_pulse: Pulse duration in seconds.
 
     Returns:
-        scalar: The original pulse duration when it is strictly positive.
+        The original pulse duration when it is strictly positive.
     """
     if t_pulse <= 0:
         raise ValueError("Pulse duration (%f) must be positive" % t_pulse)

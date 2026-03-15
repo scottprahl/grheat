@@ -27,6 +27,8 @@ Each profile can be analyzed under different boundary conditions at ``z = 0``:
 More documentation at <https://grheat.readthedocs.io>
 """
 
+from __future__ import annotations
+
 import numpy as np
 
 from ._common import (
@@ -43,27 +45,27 @@ class ExponentialColumnSource:
 
     def __init__(
         self,
-        mu_a,
-        xp,
-        yp,
-        diffusivity=water_thermal_diffusivity,
-        capacity=water_heat_capacity,
-        boundary="infinite",
-        n_quad=100,
-    ):
+        mu_a: float,
+        xp: float,
+        yp: float,
+        diffusivity: float = water_thermal_diffusivity,
+        capacity: float = water_heat_capacity,
+        boundary: str = "infinite",
+        n_quad: int = 100,
+    ) -> None:
         """Initialize an exponentially weighted vertical source column.
 
         Args:
-            mu_a (scalar): Exponential attenuation coefficient of the absorber [1/meters].
-            xp (scalar): x-coordinate of the source-column origin [meters].
-            yp (scalar): y-coordinate of the source-column origin [meters].
-            diffusivity (scalar, optional): Thermal diffusivity of the medium [m^2/s].
+            mu_a: Exponential attenuation coefficient of the absorber [1/meters].
+            xp: x-coordinate of the source-column origin [meters].
+            yp: y-coordinate of the source-column origin [meters].
+            diffusivity: Thermal diffusivity of the medium [m^2/s].
                 Defaults to ``water_thermal_diffusivity``.
-            capacity (scalar, optional): Volumetric heat capacity of the medium
+            capacity: Volumetric heat capacity of the medium
                 [J/degree/m^3]. Defaults to ``water_heat_capacity``.
-            boundary (str, optional): Boundary condition label stored on the instance.
+            boundary: Boundary condition label stored on the instance.
                 Defaults to ``"infinite"``.
-            n_quad (int, optional): Number of quadrature points used to approximate the
+            n_quad: Number of quadrature points used to approximate the
                 exponentially distributed source depth. Defaults to ``100``.
         """
         self.mu_a = validate_positive("mu_a", mu_a)
@@ -81,18 +83,18 @@ class ExponentialColumnSource:
         self.point = Point(xp, yp, self.zp, boundary=self.boundary)
         self.weights = (1 / self.mu_a) * (1 / (2 * k - 1) - 1 / (2 * k + 1))
 
-    def instantaneous(self, x, y, z, t):
+    def instantaneous(self, x: float, y: float, z: float, t: float | np.ndarray) -> float | np.ndarray:
         """
         Calculate temperature rise due to a 1J instant point source at time(s) t.
 
         Args:
-            x (scalar): x-coord(s) for temperature calculation [meters].
-            y (scalar): y-coord(s) for temperature calculation [meters].
-            z (scalar): z-coord(s) for temperature calculation [meters].
-            t (scalar or array): Time(s) at which the temperature is desired [seconds].
+            x: x-coordinate for temperature calculation [meters].
+            y: y-coordinate for temperature calculation [meters].
+            z: z-coordinate for temperature calculation [meters].
+            t: Time(s) at which the temperature is desired [seconds].
 
         Returns:
-            scalar or array: Temperature increase at the requested point(s) [°C].
+            Temperature increase at the requested point(s) [°C].
         """
         T = 0.0
 
@@ -104,20 +106,20 @@ class ExponentialColumnSource:
 
         return T * self.mu_a / self.capacity
 
-    def continuous(self, x, y, z, t):
+    def continuous(self, x: float, y: float, z: float, t: float | np.ndarray) -> float | np.ndarray:
         """
         Calculate temperature rise due to 1 W of continuous surface point illumination.
 
         The point source turns on at t=0.
 
         Args:
-            x (scalar): x-coord(s) for temperature calculation [meters].
-            y (scalar): y-coord(s) for temperature calculation [meters].
-            z (scalar): z-coord(s) for temperature calculation [meters].
-            t (scalar or array): Time(s) at which the temperature is desired [seconds].
+            x: x-coordinate for temperature calculation [meters].
+            y: y-coordinate for temperature calculation [meters].
+            z: z-coordinate for temperature calculation [meters].
+            t: Time(s) at which the temperature is desired [seconds].
 
         Returns:
-            scalar or array: Temperature increase at the requested point(s) [°C].
+            Temperature increase at the requested point(s) [°C].
         """
         T = 0.0
 
@@ -129,19 +131,21 @@ class ExponentialColumnSource:
 
         return T * self.mu_a / self.capacity
 
-    def pulsed(self, x, y, z, t, t_pulse):
+    def pulsed(
+        self, x: float, y: float, z: float, t: float | np.ndarray, t_pulse: float
+    ) -> float | np.ndarray:
         """
         Calculate temperature rise due to a finite pulse of surface point illumination.
 
         Args:
-            x (scalar): x-coord(s) for temperature calculation [meters].
-            y (scalar): y-coord(s) for temperature calculation [meters].
-            z (scalar): z-coord(s) for temperature calculation [meters].
-            t (scalar or array): Time(s) at which the temperature is desired [seconds].
-            t_pulse (scalar): Duration of the irradiance pulse [seconds].
+            x: x-coordinate for temperature calculation [meters].
+            y: y-coordinate for temperature calculation [meters].
+            z: z-coordinate for temperature calculation [meters].
+            t: Time(s) at which the temperature is desired [seconds].
+            t_pulse: Duration of the irradiance pulse [seconds].
 
         Returns:
-            scalar or array: Temperature increase at the requested point(s) [°C].
+            Temperature increase at the requested point(s) [°C].
 
         Typical usage::
 

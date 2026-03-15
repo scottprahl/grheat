@@ -26,6 +26,8 @@ Scott A. Prahl "Charts to rapidly estimate temperature following laser irradiati
 More documentation can be found at <https://grheat.readthedocs.io>
 """
 
+from __future__ import annotations
+
 import numpy as np
 import scipy.special
 
@@ -54,35 +56,34 @@ class ExponentialVolumeSource:
         - 'zero': Boundary is fixed at T=0.
 
     Attributes:
-    -----------
-        mu_a (scalar): Exponential attenuation coefficient [1/meters].
-        tp (scalar): Time of source impulse [seconds].
-        diffusivity (scalar): Thermal diffusivity [m**2/s].
-        capacity (scalar): Volumetric heat capacity [J/degree/m**3].
-        boundary (str): Boundary condition at z=0 ('infinite', 'adiabatic', or 'zero').
+        mu_a: Exponential attenuation coefficient [1/meters].
+        tp: Time of source impulse [seconds].
+        diffusivity: Thermal diffusivity [m**2/s].
+        capacity: Volumetric heat capacity [J/degree/m**3].
+        boundary: Boundary condition at z=0 ('infinite', 'adiabatic', or 'zero').
     """
 
     def __init__(
         self,
-        mu_a,
-        tp=0,
-        diffusivity=water_thermal_diffusivity,
-        capacity=water_heat_capacity,
-        boundary="infinite",
-    ):
+        mu_a: float,
+        tp: float | np.ndarray = 0,
+        diffusivity: float = water_thermal_diffusivity,
+        capacity: float = water_heat_capacity,
+        boundary: str = "infinite",
+    ) -> None:
         """
         Initialize an exponential heating object.
 
         Args:
-            mu_a (scalar): Exponential absorption coefficient, which dictates how the
+            mu_a: Exponential absorption coefficient, which dictates how the
                 illumination attenuates with depth in the medium [1/meters].
-            tp (scalar, optional): Time of source impulse, which is assumed to be
+            tp: Time of source impulse, which is assumed to be
                 instantaneous at tp [seconds]. Defaults to 0.
-            diffusivity (scalar, optional): Thermal diffusivity of the medium [m**2/s].
+            diffusivity: Thermal diffusivity of the medium [m**2/s].
                 Defaults to water_thermal_diffusivity.
-            capacity (scalar, optional): Volumetric heat capacity of the medium (𝜌c)
+            capacity: Volumetric heat capacity of the medium (𝜌c)
                 [J/degree/m**3]. Defaults to water_heat_capacity.
-            boundary (str, optional): Boundary condition at z=0.
+            boundary: Boundary condition at z=0.
                 Can be 'infinite', 'adiabatic', or 'zero'. Defaults to 'infinite'.
 
         Raises:
@@ -97,11 +98,11 @@ class ExponentialVolumeSource:
         if self.boundary not in ["infinite", "adiabatic", "zero"]:
             raise ValueError("boundary must be 'infinite', 'adiabatic', or 'zero'")
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Return a human-readable summary of volume-source properties.
 
         Returns:
-            str: Formatted volume-source configuration details.
+            Formatted volume-source configuration details.
         """
         return (
             f"ExponentialVolumeSource Properties:\n"
@@ -112,7 +113,7 @@ class ExponentialVolumeSource:
             f"boundary: {self.boundary}\n"
         )
 
-    def _instantaneous_scalar_no_bndry(self, z, t, tp):
+    def _instantaneous_scalar_no_bndry(self, z: float, t: float, tp: float) -> float:
         """
         Calculate temperature rise due to instant surface exposure (scalar z, t, and tp).
 
@@ -120,9 +121,9 @@ class ExponentialVolumeSource:
         instant volumetric heating is proportional to mu_a * exp(-mu_a * z) [J/m³].
 
         Args:
-            z (scalar): Depth at which the temperature is desired [meters].
-            t (scalar): Time at which the temperature is desired [seconds].
-            tp (scalar): Time at which the source impulse occurs [seconds].
+            z: Depth at which the temperature is desired [meters].
+            t: Time at which the temperature is desired [seconds].
+            tp: Time at which the source impulse occurs [seconds].
 
         Returns:
             Temperature increase at depth z and time t due to the radiant exposure [°C].
@@ -152,7 +153,7 @@ class ExponentialVolumeSource:
             T = 0.5 * scale * np.exp(tau - zeta) * scipy.special.erfc(arg)
         return T
 
-    def _instantaneous_scalar(self, z, t, tp):
+    def _instantaneous_scalar(self, z: float, t: float, tp: float) -> float:
         """
         Calculate temperature rise due to instant surface exposure (scalar z, t, and tp).
 
@@ -160,9 +161,9 @@ class ExponentialVolumeSource:
         instant volumetric heating is proportional to mu_a * exp(-mu_a * z) [J/m³].
 
         Args:
-            z (scalar): Depth at which the temperature is desired [meters].
-            t (scalar): Time at which the temperature is desired [seconds].
-            tp (scalar): Time at which the source impulse occurs [seconds].
+            z: Depth at which the temperature is desired [meters].
+            t: Time at which the temperature is desired [seconds].
+            tp: Time at which the source impulse occurs [seconds].
 
         Returns:
             Temperature increase at depth z and time t due to the radiant exposure [°C].
@@ -181,7 +182,7 @@ class ExponentialVolumeSource:
 
         return T
 
-    def _instantaneous(self, z, t, tp):
+    def _instantaneous(self, z: float | np.ndarray, t: float, tp: float) -> float | np.ndarray:
         """
         Calculate temperature rise due to instant surface exposure (scalar t and tp).
 
@@ -189,9 +190,9 @@ class ExponentialVolumeSource:
         instant volumetric heating is proportional to mu_a * exp(-mu_a * z) [J/m³].
 
         Args:
-            z (scalar or array): Depth at which the temperature is desired [meters].
-            t (scalar): Time at which the temperature is desired [seconds].
-            tp (scalar): Time at which the source impulse occurs [seconds].
+            z: Depth(s) at which the temperature is desired [meters].
+            t: Time at which the temperature is desired [seconds].
+            tp: Time at which the source impulse occurs [seconds].
 
         Returns:
             Temperature increase at depth z and time t due to the radiant exposure [°C].
@@ -204,7 +205,7 @@ class ExponentialVolumeSource:
                 T[i] = self._instantaneous_scalar(zz, t, tp)
         return T
 
-    def instantaneous(self, z, t):
+    def instantaneous(self, z: float | np.ndarray, t: float | np.ndarray) -> float | np.ndarray:
         """
         Calculate temperature rise due to an instantaneous exponential volume source.
 
@@ -220,11 +221,11 @@ class ExponentialVolumeSource:
         impulse, which is used in the underlying `_instantaneous` method call.
 
         Args:
-            z (scalar or array): Depth(s) at which the temperature is desired [meters].
-            t (scalar or array): Time(s) at which the temperature is desired [seconds].
+            z: Depth(s) at which the temperature is desired [meters].
+            t: Time(s) at which the temperature is desired [seconds].
 
         Returns:
-            scalar or array: Temperature increase at the specified depth(s) and time(s) [°C].
+            Temperature increase at the specified depth(s) and time(s) [°C].
 
         Example:
             .. code-block:: python
@@ -266,15 +267,15 @@ class ExponentialVolumeSource:
                         T[i] += self._instantaneous(z, tt, tp)
         return T
 
-    def _continuous_scalar_zero(self, z, t):
+    def _continuous_scalar_zero(self, z: float, t: float) -> float:
         """Calculate the continuous solution for a fixed-temperature boundary.
 
         Args:
-            z (scalar): Depth at which the temperature is evaluated [meters].
-            t (scalar): Time at which the temperature is evaluated [seconds].
+            z: Depth at which the temperature is evaluated [meters].
+            t: Time at which the temperature is evaluated [seconds].
 
         Returns:
-            scalar: Temperature rise at ``z`` and ``t`` for the ``zero`` boundary [°C].
+            Temperature rise at ``z`` and ``t`` for the ``zero`` boundary [°C].
         """
         tau = self.mu_a**2 * self.diffusivity * t
         zeta = self.mu_a * z
@@ -305,15 +306,15 @@ class ExponentialVolumeSource:
         T *= scale
         return T
 
-    def _continuous_scalar_adiabatic(self, z, t):
+    def _continuous_scalar_adiabatic(self, z: float, t: float) -> float:
         """Calculate the continuous solution for an adiabatic boundary.
 
         Args:
-            z (scalar): Depth at which the temperature is evaluated [meters].
-            t (scalar): Time at which the temperature is evaluated [seconds].
+            z: Depth at which the temperature is evaluated [meters].
+            t: Time at which the temperature is evaluated [seconds].
 
         Returns:
-            scalar: Temperature rise at ``z`` and ``t`` for the adiabatic boundary [°C].
+            Temperature rise at ``z`` and ``t`` for the adiabatic boundary [°C].
         """
         tau = self.mu_a**2 * self.diffusivity * t
         zeta = self.mu_a * z
@@ -345,15 +346,15 @@ class ExponentialVolumeSource:
         T *= scale
         return T
 
-    def _continuous_scalar_infinite(self, z, t):
+    def _continuous_scalar_infinite(self, z: float, t: float) -> float:
         """Calculate the continuous solution for an infinite medium.
 
         Args:
-            z (scalar): Depth at which the temperature is evaluated [meters].
-            t (scalar): Time at which the temperature is evaluated [seconds].
+            z: Depth at which the temperature is evaluated [meters].
+            t: Time at which the temperature is evaluated [seconds].
 
         Returns:
-            scalar: Temperature rise at ``z`` and ``t`` with no surface boundary [°C].
+            Temperature rise at ``z`` and ``t`` with no surface boundary [°C].
         """
         tau = self.mu_a**2 * self.diffusivity * t
         zeta = self.mu_a * z
@@ -382,15 +383,15 @@ class ExponentialVolumeSource:
         T *= scale
         return T
 
-    def _continuous_scalar(self, z, t):
+    def _continuous_scalar(self, z: float, t: float) -> float:
         """Dispatch the continuous scalar solution for the configured boundary.
 
         Args:
-            z (scalar): Depth at which the temperature is evaluated [meters].
-            t (scalar): Time at which the temperature is evaluated [seconds].
+            z: Depth at which the temperature is evaluated [meters].
+            t: Time at which the temperature is evaluated [seconds].
 
         Returns:
-            scalar: Temperature rise at ``z`` and ``t`` for the configured boundary [°C].
+            Temperature rise at ``z`` and ``t`` for the configured boundary [°C].
         """
         if self.boundary == "adiabatic":
             return self._continuous_scalar_adiabatic(z, t)
@@ -400,7 +401,7 @@ class ExponentialVolumeSource:
 
         return self._continuous_scalar_infinite(z, t)
 
-    def _continuous(self, z, t):
+    def _continuous(self, z: float | np.ndarray, t: float) -> float | np.ndarray:
         """
         Calculate temperature rise due to a continuous 1 W/m² surface exposure.
 
@@ -412,11 +413,11 @@ class ExponentialVolumeSource:
         the calculation of temperature increases at multiple depths and/or times.
 
         Args:
-            z (scalar or array): Depth(s) at which the temperature is desired [meters].
-            t (scalar): Time(s) at which the temperature is desired [seconds].
+            z: Depth(s) at which the temperature is desired [meters].
+            t: Time at which the temperature is desired [seconds].
 
         Returns:
-            scalar or array: Temperature increase at the specified depth(s) and time(s) [°C].
+            Temperature increase at the specified depth(s) and time [°C].
         """
         if np.isscalar(z):
             T = self._continuous_scalar(z, t)
@@ -426,7 +427,7 @@ class ExponentialVolumeSource:
                 T[i] = self._continuous_scalar(zz, t)
         return T
 
-    def continuous(self, z, t):
+    def continuous(self, z: float | np.ndarray, t: float | np.ndarray) -> float | np.ndarray:
         """
         Calculate temperature rise due to steady irradiance driving the volume source.
 
@@ -442,11 +443,11 @@ class ExponentialVolumeSource:
         the calculation of temperature increases at multiple depths and/or times.
 
         Args:
-            z (scalar or array): Depth(s) at which the temperature is desired [meters].
-            t (scalar or array): Time(s) at which the temperature is desired [seconds].
+            z: Depth(s) at which the temperature is desired [meters].
+            t: Time(s) at which the temperature is desired [seconds].
 
         Returns:
-            scalar or array: Temperature increase at the specified depth(s) and time(s) [°C].
+            Temperature increase at the specified depth(s) and time(s) [°C].
 
         Example:
             .. code-block:: python
@@ -487,7 +488,7 @@ class ExponentialVolumeSource:
                         T[i] += self._continuous(z, tt - tp)
         return T
 
-    def pulsed(self, z, t, t_pulse):
+    def pulsed(self, z: float | np.ndarray, t: float | np.ndarray, t_pulse: float) -> float | np.ndarray:
         """
         Calculate temperature rise due to pulsed irradiance driving the volume source.
 
@@ -505,12 +506,12 @@ class ExponentialVolumeSource:
         should work for times before, during, and after the pulse.
 
         Args:
-            z (scalar or array): Depth(s) at which the temperature is desired [meters].
-            t (scalar or array): Time(s) at which the temperature is desired [seconds].
-            t_pulse (scalar): Duration of the irradiance pulse [seconds].
+            z: Depth(s) at which the temperature is desired [meters].
+            t: Time(s) at which the temperature is desired [seconds].
+            t_pulse: Duration of the irradiance pulse [seconds].
 
         Returns:
-            scalar or array: Temperature increase at the specified depth(s) and time(s) [°C].
+            Temperature increase at the specified depth(s) and time(s) [°C].
 
         Example:
             .. code-block:: python

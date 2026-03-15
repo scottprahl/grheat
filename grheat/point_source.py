@@ -29,6 +29,8 @@ Jaeger's work.
 More documentation can be found at <https://grheat.readthedocs.io>
 """
 
+from __future__ import annotations
+
 import numpy as np
 import scipy.special
 
@@ -50,14 +52,14 @@ class Point:
 
     def __init__(
         self,
-        xp,
-        yp,
-        zp,
-        tp=0,
-        diffusivity=water_thermal_diffusivity,
-        capacity=water_heat_capacity,
-        boundary="infinite",
-    ):
+        xp: float,
+        yp: float,
+        zp: float,
+        tp: float | np.ndarray = 0,
+        diffusivity: float = water_thermal_diffusivity,
+        capacity: float = water_heat_capacity,
+        boundary: str = "infinite",
+    ) -> None:
         """
         Initialize a Point object representing a point heat source in a medium.
 
@@ -65,16 +67,15 @@ class Point:
         thermal properties and boundary conditions.
 
         Args:
-            xp (scalar): The x-coordinate of the point source in meters.
-            yp (scalar): The y-coordinate of the point source in meters.
-            zp (scalar): The z-coordinate of the point source in meters.
-            tp (scalar): Time at which the source impulse occurs [seconds].
-            diffusivity (scalar, optional): The thermal diffusivity of the medium in
-                square meters per second (m**2/s). Defaults to water_thermal_diffusivity.
-            capacity (scalar, optional): The volumetric heat capacity of the medium in
-                joules per cubic meter per degree Celsius (J/degree/m**3).
+            xp: The x-coordinate of the point source [meters].
+            yp: The y-coordinate of the point source [meters].
+            zp: The z-coordinate of the point source [meters].
+            tp: Time at which the source impulse occurs [seconds].
+            diffusivity: The thermal diffusivity of the medium [m**2/s].
+                Defaults to water_thermal_diffusivity.
+            capacity: The volumetric heat capacity of the medium [J/degree/m**3].
                 Defaults to water_heat_capacity.
-            boundary (str, optional): The boundary condition applied at the surface of
+            boundary: The boundary condition applied at the surface of
                 the medium. Acceptable values are 'infinite', 'adiabatic', or 'zero'.
                 Defaults to 'infinite'.
 
@@ -91,11 +92,11 @@ class Point:
         if self.boundary not in ["infinite", "adiabatic", "zero"]:
             raise ValueError("boundary must be 'infinite', 'adiabatic', or 'zero'")
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Return a human-readable summary of point-source properties.
 
         Returns:
-            str: Formatted point-source configuration details.
+            Formatted point-source configuration details.
         """
         return (
             f"Point Properties:\n"
@@ -108,7 +109,14 @@ class Point:
             f"boundary: {self.boundary}\n"
         )
 
-    def _instantaneous(self, x, y, z, t, tp):
+    def _instantaneous(
+        self,
+        x: float | np.ndarray,
+        y: float | np.ndarray,
+        z: float | np.ndarray,
+        t: float,
+        tp: float,
+    ) -> float | np.ndarray:
         """
         Calculate temperature rise due to a 1J instant point source at a specific time `t`.
 
@@ -117,14 +125,14 @@ class Point:
         from Carslaw and Jaeger (page 256, 10.2(2)). Both `t` and `tp` are assumed to be scalars.
 
         Args:
-            x (array): x-coordinate(s) of the location(s) for desired temperature [meters].
-            y (array): y-coordinate(s) of the location(s) for desired temperature [meters].
-            z (array): z-coordinate(s) of the location(s) for desired temperature [meters].
-            t (scalar): Time at which the desired temperature is computed [seconds].
-            tp (scalar): Time at which the source impulse occurs [seconds].
+            x: x-coordinate(s) of the location(s) for desired temperature [meters].
+            y: y-coordinate(s) of the location(s) for desired temperature [meters].
+            z: z-coordinate(s) of the location(s) for desired temperature [meters].
+            t: Time at which the desired temperature is computed [seconds].
+            tp: Time at which the source impulse occurs [seconds].
 
         Returns:
-            array: Normalized temperature rise at the specified location(s) and time.
+            Normalized temperature rise at the specified location(s) and time.
         """
         r = np.sqrt((x - self.xp) ** 2 + (y - self.yp) ** 2 + (z - self.zp) ** 2)
         if t <= tp:
@@ -147,7 +155,13 @@ class Point:
 
         return T
 
-    def instantaneous(self, x, y, z, t):
+    def instantaneous(
+        self,
+        x: float | np.ndarray,
+        y: float | np.ndarray,
+        z: float | np.ndarray,
+        t: float | np.ndarray,
+    ) -> float | np.ndarray:
         """
         Calculate the temperature rise due to a 1J instant point source at specified time(s).
 
@@ -157,13 +171,13 @@ class Point:
         should be a scalar while the other can be an array.
 
         Args:
-            x (scalar or array): x-coord(s) of desired temperature [meters].
-            y (scalar or array): y-coord(s) of desired temperature [meters].
-            z (scalar or array): z-coord(s) of desired temperature [meters].
-            t (scalar or array): Time(s) at which the desired temperature is computed [seconds].
+            x: x-coord(s) of desired temperature [meters].
+            y: y-coord(s) of desired temperature [meters].
+            z: z-coord(s) of desired temperature [meters].
+            t: Time(s) at which the desired temperature is computed [seconds].
 
         Returns:
-            scalar or array: Temperature increase in °C at the specified location(s) and time(s).
+            Temperature increase in °C at the specified location(s) and time(s).
 
         Example:
         .. code-block:: python
@@ -209,16 +223,18 @@ class Point:
                         T[i] += self._instantaneous(x, y, z, tt, tp)
         return T
 
-    def distance(self, x, y, z):
+    def distance(
+        self, x: float | np.ndarray, y: float | np.ndarray, z: float | np.ndarray
+    ) -> float | np.ndarray:
         """Calculate the distance from a field point to the source.
 
         Args:
-            x (scalar or array): x-coordinate(s) of the evaluation point [meters].
-            y (scalar or array): y-coordinate(s) of the evaluation point [meters].
-            z (scalar or array): z-coordinate(s) of the evaluation point [meters].
+            x: x-coordinate(s) of the evaluation point [meters].
+            y: y-coordinate(s) of the evaluation point [meters].
+            z: z-coordinate(s) of the evaluation point [meters].
 
         Returns:
-            scalar or array: Distance to the source, clipped away from zero [meters].
+            Distance to the source, clipped away from zero [meters].
         """
         r = np.sqrt((x - self.xp) ** 2 + (y - self.yp) ** 2 + (z - self.zp) ** 2)
         rr = np.asarray(r)
@@ -227,17 +243,23 @@ class Point:
             return rr.item()
         return rr
 
-    def _continuous(self, x, y, z, t):
+    def _continuous(
+        self,
+        x: float | np.ndarray,
+        y: float | np.ndarray,
+        z: float | np.ndarray,
+        t: float,
+    ) -> float | np.ndarray:
         """
         Calculate temperature rise of a 1W continuous point source at time t.
 
         Carslaw and Jaeger page 261, 10.4(2)
 
         Args:
-            x (scalar or array): x-coord(s) of desired temperature [meters].
-            y (scalar or array): y-coord(s) of desired temperature [meters].
-            z (scalar or array): z-coord(s) of desired temperature [meters].
-            t (scalar): time of desired temperature [seconds]
+            x: x-coord(s) of desired temperature [meters].
+            y: y-coord(s) of desired temperature [meters].
+            z: z-coord(s) of desired temperature [meters].
+            t: time of desired temperature [seconds]
 
         Returns:
             Temperature Increase [°C]
@@ -262,7 +284,13 @@ class Point:
 
         return T
 
-    def continuous(self, x, y, z, t):
+    def continuous(
+        self,
+        x: float | np.ndarray,
+        y: float | np.ndarray,
+        z: float | np.ndarray,
+        t: float | np.ndarray,
+    ) -> float | np.ndarray:
         """
         Calculate the temperature rise due to a 1W continuous point source at specified time(s).
 
@@ -271,13 +299,13 @@ class Point:
         time `t=0`, following the formula from Carslaw and Jaeger (page 261, 10.4(2)).
 
         Args:
-            x (scalar or array): x-coord(s) of desired temperature [meters].
-            y (scalar or array): y-coord(s) of desired temperature [meters].
-            z (scalar or array): z-coord(s) of desired temperature [meters].
-            t (scalar or array): Time(s) for temperature to be computed [seconds].
+            x: x-coord(s) of desired temperature [meters].
+            y: y-coord(s) of desired temperature [meters].
+            z: z-coord(s) of desired temperature [meters].
+            t: Time(s) for temperature to be computed [seconds].
 
         Returns:
-            scalar or array: Temperature increase (°C) at the specified location(s) and time(s).
+            Temperature increase (°C) at the specified location(s) and time(s).
 
         Example:
             .. code-block:: python
@@ -322,7 +350,14 @@ class Point:
                         T[i] += self._continuous(x, y, z, tt - tp)
         return T
 
-    def pulsed(self, x, y, z, t, t_pulse):
+    def pulsed(
+        self,
+        x: float | np.ndarray,
+        y: float | np.ndarray,
+        z: float | np.ndarray,
+        t: float | np.ndarray,
+        t_pulse: float,
+    ) -> float | np.ndarray:
         """
         Calculate temperature rise due to a 1J pulsed point source at time(s) t.
 
@@ -331,14 +366,14 @@ class Point:
         The point source deposits heat from time `t=self.tp` to `t=self.tp+t_pulse`.
 
         Args:
-            x (scalar or array): x-coord(s) of desired temperature [meters].
-            y (scalar or array): y-coord(s) of desired temperature [meters].
-            z (scalar or array): z-coord(s) of desired temperature [meters].
-            t (scalar or array): Time(s) at which the desired temperature is computed [seconds].
-            t_pulse (scalar): Duration of the pulse during which heat is deposited [seconds].
+            x: x-coord(s) of desired temperature [meters].
+            y: y-coord(s) of desired temperature [meters].
+            z: z-coord(s) of desired temperature [meters].
+            t: Time(s) at which the desired temperature is computed [seconds].
+            t_pulse: Duration of the pulse during which heat is deposited [seconds].
 
         Returns:
-            scalar or array: Temperature increase (°C) at the location(s) and time(s).
+            Temperature increase (°C) at the location(s) and time(s).
 
         Example:
             .. code-block:: python

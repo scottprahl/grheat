@@ -32,6 +32,8 @@ More documentation at <https://grheat.readthedocs.io>
 
 """
 
+from __future__ import annotations
+
 import numpy as np
 import scipy.special
 
@@ -52,23 +54,23 @@ class Line:
         - 'zero': Boundary is fixed at T=0.
 
     Attributes:
-        yp (scalar): y-coordinate of the line source. [meters]
-        zp (scalar): z-coordinate of the line source. [meters]
-        diffusivity (scalar): Thermal diffusivity of the medium. [m^2/s]
-        capacity (scalar): Volumetric heat capacity of the medium. [J/degree/m^3]
-        boundary (str): Boundary condition at z=0. ['infinite', 'adiabatic', 'zero']
+        yp: y-coordinate of the line source [meters].
+        zp: z-coordinate of the line source [meters].
+        diffusivity: Thermal diffusivity of the medium [m^2/s].
+        capacity: Volumetric heat capacity of the medium [J/degree/m^3].
+        boundary: Boundary condition at z=0.
 
     """
 
     def __init__(
         self,
-        yp,
-        zp,
-        tp=0,
-        diffusivity=water_thermal_diffusivity,
-        capacity=water_heat_capacity,
-        boundary="infinite",
-    ):
+        yp: float,
+        zp: float,
+        tp: float | np.ndarray = 0,
+        diffusivity: float = water_thermal_diffusivity,
+        capacity: float = water_heat_capacity,
+        boundary: str = "infinite",
+    ) -> None:
         """
         Initialize a Line object representing a line source in a medium.
 
@@ -82,15 +84,15 @@ class Line:
             - 'zero': Boundary temperature is fixed at T=0.
 
         Args:
-            yp (scalar): The y-coordinate through which the x-line source passes. [meters]
-            zp (scalar): The z-coordinate through which the x-line source passes,
-                        defining its depth below the surface z=0. [meters]
-            tp (scalar, optional): The time at which the line source impulse occurs. [seconds]
-            diffusivity (scalar, optional): The thermal diffusivity of the medium.
-                                 Defaults to water_thermal_diffusivity. [m^2/s]
-            capacity (scalar, optional): The volumetric heat capacity of the medium.
-                              Defaults to water_heat_capacity. [J/degree/m^3]
-            boundary (str, optional): string describing boundary conditions at z=0
+            yp: The y-coordinate through which the x-line source passes [meters].
+            zp: The z-coordinate through which the x-line source passes,
+                defining its depth below the surface z=0 [meters].
+            tp: The time at which the line source impulse occurs [seconds].
+            diffusivity: The thermal diffusivity of the medium [m^2/s].
+                Defaults to water_thermal_diffusivity.
+            capacity: The volumetric heat capacity of the medium [J/degree/m^3].
+                Defaults to water_heat_capacity.
+            boundary: Boundary condition at z=0.
 
         Raises:
             ValueError: If the specified boundary condition is not one of 'infinite',
@@ -106,11 +108,11 @@ class Line:
         if self.boundary not in ["infinite", "adiabatic", "zero"]:
             raise ValueError("boundary must be 'infinite', 'adiabatic', or 'zero'")
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Return a human-readable summary of line-source properties.
 
         Returns:
-            str: Formatted line-source configuration details.
+            Formatted line-source configuration details.
         """
         return (
             f"Line Properties:\n"
@@ -122,7 +124,9 @@ class Line:
             f"boundary: {self.boundary}\n"
         )
 
-    def _instantaneous(self, y, z, t, tp):
+    def _instantaneous(
+        self, y: float | np.ndarray, z: float | np.ndarray, t: float, tp: float
+    ) -> float | np.ndarray:
         """
         Calculate temperature rise due to a 1 J/m instantaneous x-line source at time t.
 
@@ -136,13 +140,13 @@ class Line:
         Reference: Carslaw and Jaeger (1959), page 258, Equation 10.3(1).
 
         Args:
-            y (scalar or array): The y-coordinate(s) for the temperature location. [meters]
-            z (scalar or array): The z-coordinate(s) for the temperature location. [meters]
-            t (scalar): The time of the temperature. [seconds]
-            tp (scalar): The time of the line source impulse. [seconds]
+            y: The y-coordinate(s) for the temperature location [meters].
+            z: The z-coordinate(s) for the temperature location [meters].
+            t: The time of the temperature [seconds].
+            tp: The time of the line source impulse [seconds].
 
         Returns:
-            scalar: Normalized temperature rise.
+            Normalized temperature rise.
         """
         r2 = (y - self.yp) ** 2 + (z - self.zp) ** 2
 
@@ -164,7 +168,9 @@ class Line:
 
         return T
 
-    def instantaneous(self, y, z, t):
+    def instantaneous(
+        self, y: float | np.ndarray, z: float | np.ndarray, t: float | np.ndarray
+    ) -> float | np.ndarray:
         """
         Calculate the temperature rise due to a 1 J/m instant x-line source.
 
@@ -173,12 +179,12 @@ class Line:
         and passes through the coordinates (yp, zp).
 
         Args:
-            y (scalar or array): The y-coordinate(s) for the temperature location. [meters]
-            z (scalar or array): The z-coordinate(s) for the temperature location. [meters]
-            t (scalar or array): The time(s) of the temperature. [seconds]
+            y: The y-coordinate(s) for the temperature location [meters].
+            z: The z-coordinate(s) for the temperature location [meters].
+            t: The time(s) of the temperature [seconds].
 
         Returns:
-            scalar: Temperature increase in degrees Celsius [°C].
+            Temperature increase in degrees Celsius [°C].
 
         Example:
             The following example demonstrates how to use this method to calculate and
@@ -221,19 +227,19 @@ class Line:
                         T[i] += self._instantaneous(y, z, tt, tp)
         return T
 
-    def _continuous(self, y, z, t):
+    def _continuous(self, y: float | np.ndarray, z: float | np.ndarray, t: float) -> float | np.ndarray:
         """
         Calculate temperature rise due to a 1W/m x-line source at single time point.
 
         Carslaw and Jaeger page 261, 10.4(5)
 
         Args:
-            y (scalar or array): The y-coordinate(s) for the temperature location. [meters]
-            z (scalar or array): The z-coordinate(s) for the temperature location. [meters]
-            t (scalar): The time of the temperature. [seconds]
+            y: The y-coordinate(s) for the temperature location [meters].
+            z: The z-coordinate(s) for the temperature location [meters].
+            t: The time of the temperature [seconds].
 
         Returns:
-            Temperature Increase [°C]
+            Temperature Increase [°C].
         """
         r2 = (y - self.yp) ** 2 + (z - self.zp) ** 2
 
@@ -255,7 +261,9 @@ class Line:
 
         return T
 
-    def continuous(self, y, z, t):
+    def continuous(
+        self, y: float | np.ndarray, z: float | np.ndarray, t: float | np.ndarray
+    ) -> float | np.ndarray:
         """
         Calculate temperature rise due to a 1W/m continuous x-line source.
 
@@ -264,12 +272,12 @@ class Line:
         Reference: Carslaw and Jaeger (1959), page 261, Equation 10.4(5).
 
         Args:
-            y (scalar): The y-coordinate for the desired temperature location. [meters]
-            z (scalar): The z-coordinate for the desired temperature location. [meters]
-            t (scalar or array): Time(s) of desired temperature. [seconds]
+            y: The y-coordinate for the desired temperature location [meters].
+            z: The z-coordinate for the desired temperature location [meters].
+            t: Time(s) of desired temperature [seconds].
 
         Returns:
-            scalar or array: Temperature increase in degrees Celsius [°C].
+            Temperature increase in degrees Celsius [°C].
 
         Example:
             The following example demonstrates how to use this method to calculate and
@@ -313,7 +321,13 @@ class Line:
                         T[i] += self._continuous(y, z, tt - tp)
         return T
 
-    def pulsed(self, y, z, t, t_pulse):
+    def pulsed(
+        self,
+        y: float | np.ndarray,
+        z: float | np.ndarray,
+        t: float | np.ndarray,
+        t_pulse: float,
+    ) -> float | np.ndarray:
         """
         Calculate temperature rise due to a 1 J/m pulsed x-line source.
 
@@ -322,13 +336,13 @@ class Line:
         through the coordinates (yp, zp) from t=0 to t=t_pulse.
 
         Args:
-            y (scalar or array): The y-coordinate for the desired temperature location. [meters]
-            z (scalar or array): The z-coordinate for the desired temperature location. [meters]
-            t (scalar or array): Time(s) of desired temperature. [seconds]
-            t_pulse (scalar): Duration of the pulse. [seconds]
+            y: The y-coordinate for the desired temperature location [meters].
+            z: The z-coordinate for the desired temperature location [meters].
+            t: Time(s) of desired temperature [seconds].
+            t_pulse: Duration of the pulse [seconds].
 
         Returns:
-            scalar or array: Temperature increase in degrees Celsius [°C].
+            Temperature increase in degrees Celsius [°C].
 
         Example:
             The following example demonstrates how to use this method to calculate and
