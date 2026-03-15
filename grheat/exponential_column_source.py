@@ -31,7 +31,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from ._common import (
+from ._base import (
+    HeatSource,
     validate_positive,
     validate_positive_int,
     water_heat_capacity,
@@ -40,7 +41,7 @@ from ._common import (
 from .point_source import Point
 
 
-class ExponentialColumnSource:
+class ExponentialColumnSource(HeatSource):
     """Green's function solutions for an exponentially weighted vertical source column."""
 
     def __init__(
@@ -68,13 +69,10 @@ class ExponentialColumnSource:
             n_quad: Number of quadrature points used to approximate the
                 exponentially distributed source depth. Defaults to ``100``.
         """
+        super().__init__(tp=0, diffusivity=diffusivity, capacity=capacity, boundary=boundary)
         self.mu_a = validate_positive("mu_a", mu_a)
         self.xp = xp
         self.yp = yp
-        self.tp = 0
-        self.diffusivity = diffusivity
-        self.capacity = capacity
-        self.boundary = boundary.lower()
         n_quad = validate_positive_int("n_quad", n_quad)
 
         # place source points for exponential quadrature

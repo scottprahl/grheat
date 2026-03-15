@@ -37,10 +37,10 @@ from __future__ import annotations
 import numpy as np
 import scipy.special
 
-from ._common import validate_pulse_duration, water_heat_capacity, water_thermal_diffusivity
+from ._base import HeatSource, validate_pulse_duration, water_heat_capacity, water_thermal_diffusivity
 
 
-class Line:
+class Line(HeatSource):
     """Provides Green's function heat transfer solutions for a line source.
 
     The Line class encapsulates the behavior of a line source situated in a
@@ -98,15 +98,9 @@ class Line:
             ValueError: If the specified boundary condition is not one of 'infinite',
                         'adiabatic', or 'zero'.
         """
+        super().__init__(tp=tp, diffusivity=diffusivity, capacity=capacity, boundary=boundary)
         self.yp = yp
         self.zp = zp
-        self.tp = tp
-        self.diffusivity = diffusivity  # m^2/s
-        self.capacity = capacity  # J/degree/m^3
-        self.boundary = boundary.lower()  # infinite, adiabatic, zero
-
-        if self.boundary not in ["infinite", "adiabatic", "zero"]:
-            raise ValueError("boundary must be 'infinite', 'adiabatic', or 'zero'")
 
     def __str__(self) -> str:
         """Return a human-readable summary of line-source properties.
@@ -118,11 +112,7 @@ class Line:
             f"Line Properties:\n"
             f"yp: {self.yp} meters\n"
             f"zp: {self.zp} meters\n"
-            f"tp: {self.tp} seconds\n"
-            f"diffusivity: {self.diffusivity} m^2/s\n"
-            f"capacity: {self.capacity} J/degree/m^3\n"
-            f"boundary: {self.boundary}\n"
-        )
+        ) + self._str_common()
 
     def _instantaneous(
         self, y: float | np.ndarray, z: float | np.ndarray, t: float, tp: float
@@ -209,23 +199,9 @@ class Line:
                 plt.title("Instantaneous Line Source at 1mm depth")
                 plt.show()
         """
-        if np.isscalar(t):
-            T = 0  # return a scalar
-            if np.isscalar(self.tp):
-                T += self._instantaneous(y, z, t, self.tp)
-            else:
-                for i, tp in enumerate(self.tp):
-                    T += self._instantaneous(y, z, t, tp)
-
-        else:
-            T = np.zeros_like(t, dtype=float)  # return an array
-            for i, tt in enumerate(t):
-                if np.isscalar(self.tp):
-                    T[i] += self._instantaneous(y, z, tt, self.tp)
-                else:
-                    for tp in self.tp:
-                        T[i] += self._instantaneous(y, z, tt, tp)
-        return T
+        return self._dispatch_over_t_and_tp(
+            t, lambda tt, tp: self._instantaneous(y, z, tt, tp)
+        )
 
     def _continuous(self, y: float | np.ndarray, z: float | np.ndarray, t: float) -> float | np.ndarray:
         """
@@ -303,23 +279,9 @@ class Line:
                 plt.title("Continuous Line Source at 1mm depth")
                 plt.show()
         """
-        if np.isscalar(t):
-            T = 0  # return a scalar
-            if np.isscalar(self.tp):
-                T += self._continuous(y, z, t - self.tp)
-            else:
-                for i, tp in enumerate(self.tp):
-                    T += self._continuous(y, z, t - tp)
-
-        else:
-            T = np.zeros_like(t, dtype=float)  # return an array
-            for i, tt in enumerate(t):
-                if np.isscalar(self.tp):
-                    T[i] += self._continuous(y, z, tt - self.tp)
-                else:
-                    for tp in self.tp:
-                        T[i] += self._continuous(y, z, tt - tp)
-        return T
+        return self._dispatch_over_t_and_tp(
+            t, lambda tt, tp: self._continuous(y, z, tt - tp)
+        )
 
     def pulsed(
         self,

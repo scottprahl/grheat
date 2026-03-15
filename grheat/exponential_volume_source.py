@@ -31,7 +31,8 @@ from __future__ import annotations
 import numpy as np
 import scipy.special
 
-from ._common import (
+from ._base import (
+    HeatSource,
     validate_positive,
     validate_pulse_duration,
     water_heat_capacity,
@@ -39,7 +40,7 @@ from ._common import (
 )
 
 
-class ExponentialVolumeSource:
+class ExponentialVolumeSource(HeatSource):
     """
     Heat transfer solutions for a uniform surface-driven exponential volume source.
 
@@ -90,13 +91,8 @@ class ExponentialVolumeSource:
             ValueError: If the specified boundary condition is not one of the
                 recognized types ('infinite', 'adiabatic', 'zero').
         """
-        self.mu_a = validate_positive("mu_a", mu_a)  # 1/meter
-        self.tp = tp  # seconds
-        self.diffusivity = diffusivity  # m**2/s
-        self.capacity = capacity  # J/degree/m**3
-        self.boundary = boundary.lower()  # infinite, adiabatic, zero
-        if self.boundary not in ["infinite", "adiabatic", "zero"]:
-            raise ValueError("boundary must be 'infinite', 'adiabatic', or 'zero'")
+        super().__init__(tp=tp, diffusivity=diffusivity, capacity=capacity, boundary=boundary)
+        self.mu_a = validate_positive("mu_a", mu_a)
 
     def __str__(self) -> str:
         """Return a human-readable summary of volume-source properties.
@@ -107,11 +103,7 @@ class ExponentialVolumeSource:
         return (
             f"ExponentialVolumeSource Properties:\n"
             f"mu_a: {self.mu_a} 1/meters\n"
-            f"tp: {self.tp} seconds\n"
-            f"diffusivity: {self.diffusivity} m^2/s\n"
-            f"capacity: {self.capacity} J/degree/m^3\n"
-            f"boundary: {self.boundary}\n"
-        )
+        ) + self._str_common()
 
     def _instantaneous_scalar_no_bndry(self, z: float, t: float, tp: float) -> float:
         """
@@ -249,23 +241,9 @@ class ExponentialVolumeSource:
                 plt.title("1 J/cm² Instant Radiant Exposure at %.1f seconds" % tp)
                 plt.show()
         """
-        if np.isscalar(t):
-            T = 0  # return a scalar
-            if np.isscalar(self.tp):
-                T += self._instantaneous(z, t, self.tp)
-            else:
-                for i, tp in enumerate(self.tp):
-                    T += self._instantaneous(z, t, tp)
-
-        else:
-            T = np.zeros_like(t, dtype=float)  # return an array
-            for i, tt in enumerate(t):
-                if np.isscalar(self.tp):
-                    T[i] += self._instantaneous(z, tt, self.tp)
-                else:
-                    for tp in self.tp:
-                        T[i] += self._instantaneous(z, tt, tp)
-        return T
+        return self._dispatch_over_t_and_tp(
+            t, lambda tt, tp: self._instantaneous(z, tt, tp)
+        )
 
     def _continuous_scalar_zero(self, z: float, t: float) -> float:
         """Calculate the continuous solution for a fixed-temperature boundary.
@@ -470,23 +448,9 @@ class ExponentialVolumeSource:
                 plt.title("1 W/cm² Surface Irradiance")
                 plt.show()
         """
-        if np.isscalar(t):
-            T = 0  # return a scalar
-            if np.isscalar(self.tp):
-                T += self._continuous(z, t - self.tp)
-            else:
-                for i, tp in enumerate(self.tp):
-                    T += self._continuous(z, t - tp)
-
-        else:
-            T = np.zeros_like(t, dtype=float)  # return an array
-            for i, tt in enumerate(t):
-                if np.isscalar(self.tp):
-                    T[i] += self._continuous(z, tt - self.tp)
-                else:
-                    for tp in self.tp:
-                        T[i] += self._continuous(z, tt - tp)
-        return T
+        return self._dispatch_over_t_and_tp(
+            t, lambda tt, tp: self._continuous(z, tt - tp)
+        )
 
     def pulsed(self, z: float | np.ndarray, t: float | np.ndarray, t_pulse: float) -> float | np.ndarray:
         """

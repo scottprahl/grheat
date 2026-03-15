@@ -34,10 +34,10 @@ from __future__ import annotations
 import numpy as np
 import scipy.special
 
-from ._common import validate_pulse_duration, water_heat_capacity, water_thermal_diffusivity
+from ._base import HeatSource, validate_pulse_duration, water_heat_capacity, water_thermal_diffusivity
 
 
-class Point:
+class Point(HeatSource):
     """
     Green's function heat transfer solutions for point source in semi-infinite media.
 
@@ -82,15 +82,10 @@ class Point:
         Raises:
             ValueError: If the provided boundary condition is not one of the accepted values.
         """
+        super().__init__(tp=tp, diffusivity=diffusivity, capacity=capacity, boundary=boundary)
         self.xp = xp
         self.yp = yp
         self.zp = zp
-        self.tp = tp
-        self.diffusivity = diffusivity
-        self.capacity = capacity
-        self.boundary = boundary.lower()
-        if self.boundary not in ["infinite", "adiabatic", "zero"]:
-            raise ValueError("boundary must be 'infinite', 'adiabatic', or 'zero'")
 
     def __str__(self) -> str:
         """Return a human-readable summary of point-source properties.
@@ -103,11 +98,7 @@ class Point:
             f"xp: {self.xp} meters\n"
             f"yp: {self.yp} meters\n"
             f"zp: {self.zp} meters\n"
-            f"tp: {self.tp} seconds\n"
-            f"diffusivity: {self.diffusivity} m^2/s\n"
-            f"capacity: {self.capacity} J/degree/m^3\n"
-            f"boundary: {self.boundary}\n"
-        )
+        ) + self._str_common()
 
     def _instantaneous(
         self,
@@ -205,23 +196,9 @@ class Point:
             plt.title("1J pulse lasting %.0f ms" % t_pulse)
             plt.show()
         """
-        if np.isscalar(t):
-            T = 0.0  # return a scalar
-            if np.isscalar(self.tp):
-                T += self._instantaneous(x, y, z, t, self.tp)
-            else:
-                for i, tp in enumerate(self.tp):
-                    T += self._instantaneous(x, y, z, t, tp)
-
-        else:
-            T = np.zeros_like(t, dtype=float)  # return an array
-            for i, tt in enumerate(t):
-                if np.isscalar(self.tp):
-                    T[i] += self._instantaneous(x, y, z, tt, self.tp)
-                else:
-                    for tp in self.tp:
-                        T[i] += self._instantaneous(x, y, z, tt, tp)
-        return T
+        return self._dispatch_over_t_and_tp(
+            t, lambda tt, tp: self._instantaneous(x, y, z, tt, tp)
+        )
 
     def distance(
         self, x: float | np.ndarray, y: float | np.ndarray, z: float | np.ndarray
@@ -332,23 +309,9 @@ class Point:
                 plt.title("1J pulse lasting %.0f ms" % t_pulse)
                 plt.show()
         """
-        if np.isscalar(t):
-            T = 0.0  # return a scalar
-            if np.isscalar(self.tp):
-                T += self._continuous(x, y, z, t - self.tp)
-            else:
-                for i, tp in enumerate(self.tp):
-                    T += self._continuous(x, y, z, t - tp)
-
-        else:
-            T = np.zeros_like(t, dtype=float)  # return an array
-            for i, tt in enumerate(t):
-                if np.isscalar(self.tp):
-                    T[i] += self._continuous(x, y, z, tt - self.tp)
-                else:
-                    for tp in self.tp:
-                        T[i] += self._continuous(x, y, z, tt - tp)
-        return T
+        return self._dispatch_over_t_and_tp(
+            t, lambda tt, tp: self._continuous(x, y, z, tt - tp)
+        )
 
     def pulsed(
         self,
