@@ -50,10 +50,6 @@ Green's Functions for the Heat Equation
 
 ``grheat`` implements analytic Green's function solutions of the heat equation::
 
-   ρ c ∂T/∂t = k ∇²T + q
-
-or::
-
     ∂T/∂t = 𝛼 ∇² T + q/(ρ c)
 
 for a semi-infinite medium. It is a library of closed-form temperature-rise solutions, not a
@@ -67,10 +63,6 @@ structure of the solution explicit:
 - time dependence can often be handled by convolution or finite pulse differences
 - boundary conditions can be enforced exactly with image sources
 - results are fast to evaluate and easy to compare against numerical simulations
-
-That is the role of ``grheat``: it provides reusable implementations of these analytic
-solutions so you can work directly with the physics of the heat equation instead of
-re-deriving the formulas each time.
 
 The core classes correspond to canonical Green's-function source geometries:
 
@@ -96,14 +88,13 @@ conditions are:
 - ``adiabatic``: no heat flow across the surface, ``dT/dz = 0``
 - ``zero``: the surface is held at ``T = 0``
 
-All methods return temperature rise, not absolute temperature.
-
 The analytic solutions in ``grheat`` assume:
 
 - a homogeneous, isotropic medium
 - constant thermal properties
 - a semi-infinite geometry
 - idealized source geometries with exact Green's-function solutions
+- methods return temperature rise, not absolute temperature.
 
 If you need spatially varying properties, finite geometries, or arbitrary boundaries,
 you will generally want a numerical PDE solver instead.
