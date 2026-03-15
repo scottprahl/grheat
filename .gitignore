@@ -6,6 +6,7 @@
 .lite_src/
 
 _site/
+CLAUDE.md
 dist/
 docs/.jupyter
 docs/.ipynb_checkpoints/
