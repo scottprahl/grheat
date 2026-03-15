@@ -27,8 +27,6 @@ Each profile can be analyzed under different boundary conditions at ``z = 0``:
 More documentation at <https://grheat.readthedocs.io>
 """
 
-from __future__ import annotations
-
 import numpy as np
 
 from ._base import (

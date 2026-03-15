@@ -5,8 +5,6 @@ with shared initialization, string formatting, and scalar/array dispatch
 logic used by all concrete heat-source classes in the ``grheat`` package.
 """
 
-from __future__ import annotations
-
 import operator
 
 import numpy as np

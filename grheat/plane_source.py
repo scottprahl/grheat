@@ -27,8 +27,6 @@ based on the mathematical formulations provided in Carslaw and Jaeger's work.
 More documentation at <https://grheat.readthedocs.io>
 """
 
-from __future__ import annotations
-
 import numpy as np
 import scipy.special
 

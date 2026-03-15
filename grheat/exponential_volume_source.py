@@ -26,8 +26,6 @@ Scott A. Prahl "Charts to rapidly estimate temperature following laser irradiati
 More documentation can be found at <https://grheat.readthedocs.io>
 """
 
-from __future__ import annotations
-
 import numpy as np
 import scipy.special
 

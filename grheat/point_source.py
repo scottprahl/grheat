@@ -29,8 +29,6 @@ Jaeger's work.
 More documentation can be found at <https://grheat.readthedocs.io>
 """
 
-from __future__ import annotations
-
 import numpy as np
 import scipy.special
 
