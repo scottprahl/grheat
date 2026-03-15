@@ -40,6 +40,8 @@ from ._base import (
 )
 from .point_source import Point
 
+__all__ = ["ExponentialColumnSource"]
+
 
 class ExponentialColumnSource(HeatSource):
     """Green's function solutions for an exponentially weighted vertical source column."""

@@ -39,6 +39,8 @@ from ._base import (
     water_thermal_diffusivity,
 )
 
+__all__ = ["ExponentialVolumeSource"]
+
 
 class ExponentialVolumeSource(HeatSource):
     """

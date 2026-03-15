@@ -34,6 +34,8 @@ import scipy.special
 
 from ._base import HeatSource, validate_pulse_duration, water_heat_capacity, water_thermal_diffusivity
 
+__all__ = ["Plane"]
+
 
 class Plane(HeatSource):
     """
