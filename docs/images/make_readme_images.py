@@ -12,7 +12,7 @@ _DIR = os.path.dirname(os.path.abspath(__file__))
 
 def make_point():
     """2D surface heatmap of a pulsed point source."""
-    xp, yp, zp = 0, 0, 0.0001          # source position [m]
+    xp, yp, zp = 0, 0, 0.0001  # source position [m]
     arr = np.linspace(-1, 1, 100) * 0.001
     X, Y = np.meshgrid(arr, arr)
 

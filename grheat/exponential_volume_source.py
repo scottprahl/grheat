@@ -100,10 +100,7 @@ class ExponentialVolumeSource(HeatSource):
         Returns:
             Formatted volume-source configuration details.
         """
-        return (
-            f"ExponentialVolumeSource Properties:\n"
-            f"mu_a: {self.mu_a} 1/meters\n"
-        ) + self._str_common()
+        return (f"ExponentialVolumeSource Properties:\n" f"mu_a: {self.mu_a} 1/meters\n") + self._str_common()
 
     def _instantaneous_scalar_no_bndry(self, z: float, t: float, tp: float) -> float:
         """
@@ -241,9 +238,7 @@ class ExponentialVolumeSource(HeatSource):
                 plt.title("1 J/cm² Instant Radiant Exposure at %.1f seconds" % tp)
                 plt.show()
         """
-        return self._dispatch_over_t_and_tp(
-            t, lambda tt, tp: self._instantaneous(z, tt, tp)
-        )
+        return self._dispatch_over_t_and_tp(t, lambda tt, tp: self._instantaneous(z, tt, tp))
 
     def _continuous_scalar_zero(self, z: float, t: float) -> float:
         """Calculate the continuous solution for a fixed-temperature boundary.
@@ -448,9 +443,7 @@ class ExponentialVolumeSource(HeatSource):
                 plt.title("1 W/cm² Surface Irradiance")
                 plt.show()
         """
-        return self._dispatch_over_t_and_tp(
-            t, lambda tt, tp: self._continuous(z, tt - tp)
-        )
+        return self._dispatch_over_t_and_tp(t, lambda tt, tp: self._continuous(z, tt - tp))
 
     def pulsed(self, z: float | np.ndarray, t: float | np.ndarray, t_pulse: float) -> float | np.ndarray:
         """

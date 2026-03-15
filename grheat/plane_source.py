@@ -94,10 +94,7 @@ class Plane(HeatSource):
         Returns:
             Formatted planar-source configuration details.
         """
-        return (
-            f"Plane Properties:\n"
-            f"zp: {self.zp} meters\n"
-        ) + self._str_common()
+        return (f"Plane Properties:\n" f"zp: {self.zp} meters\n") + self._str_common()
 
     def _instantaneous(self, z: float | np.ndarray, t: float, tp: float) -> float | np.ndarray:
         """
@@ -184,9 +181,7 @@ class Plane(HeatSource):
             plt.show()
 
         """
-        return self._dispatch_over_t_and_tp(
-            t, lambda tt, tp: self._instantaneous(z, tt, tp)
-        )
+        return self._dispatch_over_t_and_tp(t, lambda tt, tp: self._instantaneous(z, tt, tp))
 
     def _continuous(self, z: float | np.ndarray, t: float) -> float | np.ndarray:
         """
@@ -262,9 +257,7 @@ class Plane(HeatSource):
                 plt.title("Continuous 1W/m² source 1mm deep")
                 plt.show()
         """
-        return self._dispatch_over_t_and_tp(
-            t, lambda tt, tp: self._continuous(z, tt - tp)
-        )
+        return self._dispatch_over_t_and_tp(t, lambda tt, tp: self._continuous(z, tt - tp))
 
     def pulsed(self, z: float | np.ndarray, t: float | np.ndarray, t_pulse: float) -> float | np.ndarray:
         """

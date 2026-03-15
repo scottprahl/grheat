@@ -27,10 +27,10 @@ PORT            := 8000
 
 PYTEST_OPTS     :=
 SPHINX_OPTS     := -T -E -b html -d $(DOCS_DIR)/_build/doctrees -D language=en
-PYLINT_TARGETS  := $(PACKAGE)/*.py tests/*.py .github/scripts/update_citation.py docs/conf.py
+PYLINT_TARGETS  := $(PACKAGE)/*.py tests/*.py .github/scripts/update_citation.py docs/conf.py docs/images/make_readme_images.py
 YAML_TARGETS    := .github/workflows/citation.yaml .github/workflows/pypi.yaml .github/workflows/test.yaml .readthedocs.yaml
 RST_API_TARGETS := $(DOCS_DIR)/exponential_column_source.rst $(DOCS_DIR)/exponential_volume_source.rst $(DOCS_DIR)/line.rst $(DOCS_DIR)/plane.rst $(DOCS_DIR)/point.rst
-RST_TARGETS     := README.rst CHANGELOG.rst $(RST_DOC_TARGETS)
+RST_TARGETS     := README.rst CHANGELOG.rst
 
 .PHONY: help
 help:
@@ -38,9 +38,7 @@ help:
 	@echo "  dist           - Build sdist+wheel locally"
 	@echo "  html           - Build Sphinx HTML documentation"
 	@echo "  lab            - Start jupyterlab"
-	@echo "  speed          - Run grheat benchmark placeholders"
-	@echo "  readme_images  - Placeholder for README image generation"
-	@echo "  sync           - Sync uv environment with dev/docs/lite extras"
+	@echo "  readme         - README image generation"
 	@echo ""
 	@echo "Test Targets:"
 	@echo "  test           - Run pytest on python files"
@@ -74,9 +72,9 @@ venv sync:
 dist:
 	$(RUN) python -m build
 
-.PHONY: readme_images readme
-readme_images readme:
-	@echo "No README image generator is configured for $(PACKAGE)."
+.PHONY: readme
+readme:
+	$(RUN) python docs/images/make_readme_images.py
 
 .PHONY: test
 test:
@@ -107,11 +105,11 @@ rst-check:
 
 .PHONY: ruff-check
 ruff-check:
-	@$(RUN) ruff check grheat tests .github docs/conf.py
+	@$(RUN) ruff check grheat tests .github docs/conf.py docs/images/make_readme_images.py
 
 .PHONY: black-check
 black-check:
-	$(RUN) black --check grheat tests .github docs/conf.py
+	$(RUN) black --check grheat tests .github docs/conf.py docs/images/make_readme_images.py
 
 .PHONY: manifest-check
 manifest-check:
@@ -200,10 +198,6 @@ lite-deploy:
 lab:
 	@echo "==> Launching JupyterLab with uv-managed environment"
 	$(RUN) python -m jupyter lab --ServerApp.root_dir="$(CURDIR)"
-
-.PHONY: speed
-speed:
-	@echo "No dedicated speed benchmarks are configured for $(PACKAGE)."
 
 .PHONY: lite-clean
 lite-clean:

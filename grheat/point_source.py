@@ -196,9 +196,7 @@ class Point(HeatSource):
             plt.title("1J pulse lasting %.0f ms" % t_pulse)
             plt.show()
         """
-        return self._dispatch_over_t_and_tp(
-            t, lambda tt, tp: self._instantaneous(x, y, z, tt, tp)
-        )
+        return self._dispatch_over_t_and_tp(t, lambda tt, tp: self._instantaneous(x, y, z, tt, tp))
 
     def distance(
         self, x: float | np.ndarray, y: float | np.ndarray, z: float | np.ndarray
@@ -309,9 +307,7 @@ class Point(HeatSource):
                 plt.title("1J pulse lasting %.0f ms" % t_pulse)
                 plt.show()
         """
-        return self._dispatch_over_t_and_tp(
-            t, lambda tt, tp: self._continuous(x, y, z, tt - tp)
-        )
+        return self._dispatch_over_t_and_tp(t, lambda tt, tp: self._continuous(x, y, z, tt - tp))
 
     def pulsed(
         self,

@@ -109,9 +109,7 @@ class Line(HeatSource):
             Formatted line-source configuration details.
         """
         return (
-            f"Line Properties:\n"
-            f"yp: {self.yp} meters\n"
-            f"zp: {self.zp} meters\n"
+            f"Line Properties:\n" f"yp: {self.yp} meters\n" f"zp: {self.zp} meters\n"
         ) + self._str_common()
 
     def _instantaneous(
@@ -199,9 +197,7 @@ class Line(HeatSource):
                 plt.title("Instantaneous Line Source at 1mm depth")
                 plt.show()
         """
-        return self._dispatch_over_t_and_tp(
-            t, lambda tt, tp: self._instantaneous(y, z, tt, tp)
-        )
+        return self._dispatch_over_t_and_tp(t, lambda tt, tp: self._instantaneous(y, z, tt, tp))
 
     def _continuous(self, y: float | np.ndarray, z: float | np.ndarray, t: float) -> float | np.ndarray:
         """
@@ -279,9 +275,7 @@ class Line(HeatSource):
                 plt.title("Continuous Line Source at 1mm depth")
                 plt.show()
         """
-        return self._dispatch_over_t_and_tp(
-            t, lambda tt, tp: self._continuous(y, z, tt - tp)
-        )
+        return self._dispatch_over_t_and_tp(t, lambda tt, tp: self._continuous(y, z, tt - tp))
 
     def pulsed(
         self,
