@@ -99,19 +99,10 @@ The analytic solutions in ``grheat`` assume:
 If you need spatially varying properties, finite geometries, or arbitrary boundaries,
 you will generally want a numerical PDE solver instead.
 
-Documentation and Examples
---------------------------
-
-The full documentation, API reference, and example notebooks are available at
+Full documentation, API reference, and example notebooks are available at
 ``grheat.readthedocs.io``:
 
     |docs-badge|
-
-If you want to run the notebooks in the browser with no local installation, use the
-JupyterLite deployment on GitHub Pages:
-
-    |lite-badge|
-
 
 Installation
 ------------
