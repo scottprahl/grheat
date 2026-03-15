@@ -72,9 +72,6 @@ That is the role of ``grheat``: it provides reusable implementations of these an
 solutions so you can work directly with the physics of the heat equation instead of
 re-deriving the formulas each time.
 
-What The Package Implements
----------------------------
-
 The core classes correspond to canonical Green's-function source geometries:
 
 - ``Point``: a point heat source at ``(xp, yp, zp)`` inside the medium
@@ -111,49 +108,42 @@ The analytic solutions in ``grheat`` assume:
 If you need spatially varying properties, finite geometries, or arbitrary boundaries,
 you will generally want a numerical PDE solver instead.
 
-Quick Start
------------
+Documentation and Examples
+--------------------------
 
-The example below computes the surface temperature rise caused by uniform illumination
-that creates an exponentially decaying volume source. The
-``ExponentialVolumeSource`` class is an analytic Green's-function solution for
-volumetric heating proportional to ``mu_a exp(-mu_a z)``.
-
-.. code-block:: python
-
-    import grheat
-    import numpy as np
-
-    mu_a = 0.25 * 1000            # absorption coefficient [1/m]
-    z = 0                         # depth [m]
-    t = np.linspace(0, 0.5, 100)  # time [s]
-
-    medium = grheat.ExponentialVolumeSource(mu_a, boundary="adiabatic")
-
-    # Temperature rise for unit irradiance; scale by your actual irradiance as needed.
-    dT = medium.continuous(z, t)
-
-A point-source example looks like this:
-
-.. code-block:: python
-
-    import grheat
-    import numpy as np
-
-    source = grheat.Point(0, 0, 1e-3, boundary="zero")
-    t = np.linspace(1e-3, 0.1, 200)
-
-    # Temperature rise from a unit instantaneous point source
-    dT = source.instantaneous(0, 0, 0, t)
-
-Full documentation, API reference, and example notebooks are available at
+The full documentation, API reference, and example notebooks are available at
 ``grheat.readthedocs.io``:
 
     |docs-badge|
 
+If you want to run the notebooks in the browser with no local installation, use the
+JupyterLite deployment on GitHub Pages:
+
+    |lite-badge|
+
+
+Installation
+------------
+
+Install with ``pip``:
+
+.. code-block:: bash
+
+    pip install grheat
+
+Or with ``conda``:
+
+.. code-block:: bash
+
+    conda install -c conda-forge grheat
+
+If you want to run the notebooks in the browser with no local installation, use the
+JupyterLite deployment on GitHub Pages:
+
+    |lite-badge|
 
 Examples
---------
+---------
 
 Point Source
 ~~~~~~~~~~~~
@@ -180,7 +170,7 @@ Surface temperature from a 1 s pulsed point source at 0.1 mm depth (adiabatic bo
     plt.gca().set_aspect(1)
     plt.show()
 
-.. image:: docs/images/point.svg
+.. image:: https://raw.githubusercontent.com/scottprahl/grheat/main/docs/images/point.svg
    :alt: Pulsed point source surface temperature
 
 Line Source
@@ -206,7 +196,7 @@ Depth profile of an instantaneous line source spreading over time.
     plt.legend()
     plt.show()
 
-.. image:: docs/images/line.svg
+.. image:: https://raw.githubusercontent.com/scottprahl/grheat/main/docs/images/line.svg
    :alt: Instantaneous line source depth profile
 
 Plane Source
@@ -232,7 +222,7 @@ Depth profile of an instantaneous planar source diffusing into the medium.
     plt.legend()
     plt.show()
 
-.. image:: docs/images/plane.svg
+.. image:: https://raw.githubusercontent.com/scottprahl/grheat/main/docs/images/plane.svg
    :alt: Instantaneous plane source depth profile
 
 Exponential Volume Source
@@ -257,7 +247,7 @@ exponential-decay-then-diffuse pattern.
     plt.legend()
     plt.show()
 
-.. image:: docs/images/exponential_volume_source.svg
+.. image:: https://raw.githubusercontent.com/scottprahl/grheat/main/docs/images/exponential_volume_source.svg
    :alt: Exponential volume source depth profile
 
 Exponential Column Source
@@ -284,43 +274,8 @@ boundary conditions in a single plot.
     plt.grid(alpha=0.3)
     plt.show()
 
-.. image:: docs/images/exponential_column_source.svg
+.. image:: https://raw.githubusercontent.com/scottprahl/grheat/main/docs/images/exponential_column_source.svg
    :alt: Exponential column source boundary condition comparison
-
-
-Installation
-------------
-
-Install with ``pip``:
-
-.. code-block:: bash
-
-    pip install grheat
-
-Or with ``conda``:
-
-.. code-block:: bash
-
-    conda install -c conda-forge grheat
-
-If you want to run the notebooks in the browser with no local installation, use the
-JupyterLite deployment on GitHub Pages:
-
-    |lite-badge|
-
-
-Documentation and Examples
---------------------------
-
-The full documentation, API reference, and example notebooks are available at
-``grheat.readthedocs.io``:
-
-    |docs-badge|
-
-If you want to run the notebooks in the browser with no local installation, use the
-JupyterLite deployment on GitHub Pages:
-
-    |lite-badge|
 
 Citation
 --------
@@ -342,7 +297,6 @@ BibTeX:
       version = {0.5.1},
       publisher = {Zenodo}
     }
-
 
 References
 ----------
