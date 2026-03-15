@@ -152,6 +152,142 @@ Full documentation, API reference, and example notebooks are available at
     |docs-badge|
 
 
+Examples
+--------
+
+Point Source
+~~~~~~~~~~~~
+
+Surface temperature from a 1 s pulsed point source at 0.1 mm depth (adiabatic boundary).
+
+.. code-block:: python
+
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import grheat
+
+    xp, yp, zp = 0, 0, 0.0001          # source position [m]
+    arr = np.linspace(-1, 1, 100) * 0.001
+    X, Y = np.meshgrid(arr, arr)
+
+    point = grheat.Point(xp, yp, zp, tp=0, boundary="adiabatic")
+    T = point.pulsed(X, Y, 0, t=1.1, t_pulse=1)
+
+    plt.pcolormesh(X * 1e6, Y * 1e6, T)
+    plt.colorbar(label="Temperature increase (°C)")
+    plt.xlabel("X position on surface (µm)")
+    plt.ylabel("Y position on surface (µm)")
+    plt.gca().set_aspect(1)
+    plt.show()
+
+.. image:: docs/images/point.svg
+   :alt: Pulsed point source surface temperature
+
+Line Source
+~~~~~~~~~~~
+
+Depth profile of an instantaneous line source spreading over time.
+
+.. code-block:: python
+
+    yp, zp = 0, 0.0005  # source position [m]
+    z = np.linspace(-0.001, 0.002, 100)
+
+    line = grheat.Line(yp, zp, tp=0)
+
+    for t in [0.2, 0.5, 1.0]:
+        T = line.instantaneous(0, z, t)
+        plt.plot(z * 1000, T, label="t = %.1f s" % t)
+
+    plt.axvline(zp * 1000, color="black")
+    plt.xlabel("Depth (mm)")
+    plt.ylabel("Temperature increase (°C)")
+    plt.title("Instantaneous 1 J/m line source at depth 0.5 mm")
+    plt.legend()
+    plt.show()
+
+.. image:: docs/images/line.svg
+   :alt: Instantaneous line source depth profile
+
+Plane Source
+~~~~~~~~~~~~
+
+Depth profile of an instantaneous planar source diffusing into the medium.
+
+.. code-block:: python
+
+    zp = 0.0005  # source depth [m]
+    z = np.linspace(-0.001, 0.002, 100)
+
+    plane = grheat.Plane(zp, tp=0)
+
+    for t in [0.2, 0.5, 1.0]:
+        T = plane.instantaneous(z, t)
+        plt.plot(z * 1000, T, label="t = %.1f s" % t)
+
+    plt.axvline(zp * 1000, color="black")
+    plt.xlabel("Depth (mm)")
+    plt.ylabel("Temperature increase (°C)")
+    plt.title("Instantaneous 1 J/m² plane source at z = 0.5 mm")
+    plt.legend()
+    plt.show()
+
+.. image:: docs/images/plane.svg
+   :alt: Instantaneous plane source depth profile
+
+Exponential Volume Source
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Instantaneous exponential heating that diffuses over time — the signature
+exponential-decay-then-diffuse pattern.
+
+.. code-block:: python
+
+    mu_a = 1 * 1000  # absorption coefficient [1/m]
+    medium = grheat.ExponentialVolumeSource(mu_a)
+    z = np.linspace(-0.0015, 0.006, 401)
+
+    for t, label in [(0, "0 ms"), (0.01, "10 ms"), (0.1, "100 ms"), (1, "1000 ms")]:
+        T = medium.instantaneous(z, t) * 1e6
+        plt.plot(z * 1000, T, label="t = " + label)
+
+    plt.xlabel("Depth (mm)")
+    plt.ylabel("Temperature increase (°C)")
+    plt.title(r"Instantaneous 1 J/mm² radiant exposure, $\mu_a$ = 1.00 mm⁻¹")
+    plt.legend()
+    plt.show()
+
+.. image:: docs/images/exponential_volume_source.svg
+   :alt: Exponential volume source depth profile
+
+Exponential Column Source
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Boundary-condition comparison for continuous column-source heating — all three
+boundary conditions in a single plot.
+
+.. code-block:: python
+
+    mu_a = 1 * 1000  # absorption coefficient [1/m]
+    z = np.linspace(-0.002, 0.004, 601)
+
+    for boundary in ["infinite", "adiabatic", "zero"]:
+        source = grheat.ExponentialColumnSource(mu_a, xp=0, yp=0, boundary=boundary)
+        T = source.continuous(0, 0, z, 1.0) * 1e6
+        plt.plot(z * 1000, T, label=boundary)
+
+    plt.axvline(0, color="black", linestyle=":", linewidth=1)
+    plt.xlabel("Depth (mm)")
+    plt.ylabel("Temperature increase (°C)")
+    plt.title("Boundary conditions for continuous heating at t = 1 s")
+    plt.legend()
+    plt.grid(alpha=0.3)
+    plt.show()
+
+.. image:: docs/images/exponential_column_source.svg
+   :alt: Exponential column source boundary condition comparison
+
+
 Installation
 ------------
 
