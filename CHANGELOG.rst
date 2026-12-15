@@ -3,6 +3,12 @@ Changelog
 
 0.6.0 (2026-12-15)
 ------------------
+* fix ``ExponentialVolumeSource(boundary="adiabatic").continuous`` (and ``pulsed``) for
+  ``z < 0``, which gave negative temperatures; it now uses ``T(z) = T(-z)``
+* fix ``ExponentialVolumeSource.instantaneous`` at ``t = tp``: the image source was switched
+  on by ``t > 0`` instead of ``t > tp``, so the surface value depended on ``tp``.  The surface
+  value at ``t = tp`` is now the limit as ``t -> tp+`` (half the source for ``infinite``)
+* document the sign typo in equations (16) and (17) of Prahl (1995)
 * drop ``matplotlib`` from the runtime dependencies; it was only used in docstring examples
   and notebooks (install it separately to run them)
 * fix ``ExponentialVolumeSource(boundary="zero").continuous`` (and ``pulsed``) for ``z < 0``:

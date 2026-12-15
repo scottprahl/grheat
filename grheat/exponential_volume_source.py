@@ -23,6 +23,12 @@ Reference:
 Scott A. Prahl "Charts to rapidly estimate temperature following laser irradiation",
 `Proc. SPIE 2391, Laser-Tissue Interaction VI, (22 May 1995) <https://doi.org/10.1117/12.209919>`_.
 
+The ``adiabatic`` solutions here are the ones in that paper, with ``xi = mu_a * z`` and
+``tau = mu_a**2 * kappa * t``.  Note that equations (16) and (17) of the paper contain a sign
+typo: ``exp(-tau) erfc(sqrt(tau))`` should read ``exp(+tau) erfc(sqrt(tau))``.  The corrected
+form follows from the paper's general solution at ``xi = 0``, reproduces its series (18), and
+matches its Figures 1-5; the code uses the corrected form.
+
 More documentation can be found at <https://grheat.readthedocs.io>
 """
 
@@ -125,10 +131,14 @@ class ExponentialVolumeSource(HeatSource):
         if tau < 0:
             return 0
 
-        # at pulse, exponential heating for positive z
+        # at pulse, exponential heating for positive z.  The source jumps from 0 to
+        # scale at z = 0, so use the midpoint there: it is the limit as t -> tp+, and
+        # it makes the images below give scale (adiabatic) and 0 (zero) at the surface.
         if tau == 0:
             if z < 0:
                 return 0
+            if z == 0:
+                return scale / 2
             return scale * np.exp(-zeta)
 
         sqrt_tau = np.sqrt(tau)
@@ -159,15 +169,12 @@ class ExponentialVolumeSource(HeatSource):
         """
         T = self._instantaneous_scalar_no_bndry(z, t, tp)
 
-        if self.boundary != "infinite":
-            T1 = self._instantaneous_scalar_no_bndry(-z, t, tp)
+        # method of images; before the pulse both terms are zero
+        if self.boundary == "adiabatic":
+            T += self._instantaneous_scalar_no_bndry(-z, t, tp)
 
-            if t > 0:  # only use method of images after pulse
-                if self.boundary == "adiabatic":
-                    T += T1
-
-                if self.boundary == "zero":
-                    T -= T1
+        if self.boundary == "zero":
+            T -= self._instantaneous_scalar_no_bndry(-z, t, tp)
 
         return T
 
@@ -298,6 +305,11 @@ class ExponentialVolumeSource(HeatSource):
         if t <= 0:
             return zeta * 0
 
+        # The closed form below assumes z >= 0.  The adiabatic solution is even
+        # in z (the image is a source mirrored through z = 0), so use T(z) = T(-z).
+        if z < 0:
+            return self._continuous_scalar_adiabatic(-z, t)
+
         sqrt_tau = np.sqrt(tau)
         zz = zeta / 2 / sqrt_tau
 
@@ -312,11 +324,8 @@ class ExponentialVolumeSource(HeatSource):
         else:
             T += np.exp(tau - zeta) * scipy.special.erfc(arg)
 
-        arg = sqrt_tau + zz
-        if arg >= 0:
-            T += np.exp(-(zz**2)) * scipy.special.erfcx(arg)
-        else:
-            T += np.exp(tau + zeta) * scipy.special.erfc(arg)
+        # z >= 0 here, so this argument is never negative
+        T += np.exp(-(zz**2)) * scipy.special.erfcx(sqrt_tau + zz)
 
         T *= scale
         return T
@@ -455,7 +464,7 @@ class ExponentialVolumeSource(HeatSource):
         due to a pulsed irradiance of 1 J/m² on the surface. The irradiance
         starts at t=self.tp and continues up to time `t_pulse`. The volumetric heating within
         the medium decreases exponentially with depth, following the expression:
-        mu_a * exp(-mu * z) [J/m³].
+        mu_a * exp(-mu_a * z) [J/m³].
 
         Multiply the result of this function by the radiant exposure of the pulse
         in J/m² to get the temperature increase.

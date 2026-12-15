@@ -2,8 +2,9 @@
 
 * image sources in the instantaneous solutions of Point, Line, and Plane
 * a time array combined with a list of source times
-* the large-depth and above-surface (z < 0) cases of the zero-boundary
-  ExponentialVolumeSource continuous solution
+* the large-depth and above-surface (z < 0) cases of the zero-boundary and
+  adiabatic ExponentialVolumeSource continuous solutions
+* ExponentialVolumeSource.instantaneous at the moment of the impulse
 * t <= 0 and __str__ for ExponentialColumnSource
 """
 
@@ -113,3 +114,32 @@ def test_column_str_includes_core_properties():
     assert "xp: 0.001 meters" in description
     assert "yp: 0.002 meters" in description
     assert "boundary: zero" in description
+
+
+@pytest.mark.parametrize("z", [0.0005, 0.002])
+def test_volume_adiabatic_continuous_is_even_in_z(z):
+    """Above the surface the adiabatic solution is T(-z) (C&J 10.10)."""
+    source = grheat.ExponentialVolumeSource(1000, boundary="adiabatic")
+    t = 0.01
+    assert source.continuous(-z, t) == pytest.approx(source.continuous(z, t), rel=1e-12)
+    expected, _ = scipy.integrate.quad(lambda s: source.instantaneous(-z, s), 0, t, limit=200)
+    assert source.continuous(-z, t) == pytest.approx(expected, rel=1e-6)
+
+
+@pytest.mark.parametrize("boundary", ["infinite", "adiabatic", "zero"])
+@pytest.mark.parametrize("tp", [0.0, 0.5])
+def test_volume_instantaneous_at_source_time_is_limit(boundary, tp):
+    """At t = tp the surface value equals the limit t -> tp+ and does not depend on tp."""
+    source = grheat.ExponentialVolumeSource(1000, tp=tp, boundary=boundary)
+    at_tp = source.instantaneous(0.0, tp)
+    just_after = source.instantaneous(0.0, tp + 1e-12)
+    assert at_tp == pytest.approx(just_after, rel=1e-5, abs=1e-15)
+
+
+def test_volume_instantaneous_at_source_time_inside_medium():
+    """At t = tp the temperature is the deposited heat mu_a exp(-mu_a z) / (rho c)."""
+    mu_a = 1000
+    for boundary in ["infinite", "adiabatic", "zero"]:
+        source = grheat.ExponentialVolumeSource(mu_a, tp=0.5, boundary=boundary)
+        expected = mu_a * np.exp(-mu_a * 0.001) / source.capacity
+        assert source.instantaneous(0.001, 0.5) == pytest.approx(expected, rel=1e-12)
