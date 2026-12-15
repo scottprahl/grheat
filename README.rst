@@ -1,49 +1,53 @@
-.. |pypi-badge| image:: https://img.shields.io/pypi/v/grheat?color=68CA66
-   :target: https://pypi.org/project/grheat/
-   :alt: pypi
-
-.. |github-badge| image:: https://img.shields.io/github/v/tag/scottprahl/grheat?label=github&color=68CA66
-   :target: https://github.com/scottprahl/grheat
-   :alt: github
-
-.. |conda-badge| image:: https://img.shields.io/conda/vn/conda-forge/grheat?label=conda&color=68CA66
-   :target: https://github.com/conda-forge/grheat-feedstock
-   :alt: conda
-
-.. |zenodo-badge| image:: https://zenodo.org/badge/DOI/10.5281/zenodo.10030670.svg
-   :target: https://doi.org/10.5281/zenodo.10030670
-   :alt: zenodo
-
-.. |license| image:: https://img.shields.io/github/license/scottprahl/grheat?color=68CA66
-   :target: https://github.com/scottprahl/grheat/blob/main/LICENSE.txt
-   :alt: License
-
 .. |test-badge| image:: https://github.com/scottprahl/grheat/actions/workflows/test.yaml/badge.svg
    :target: https://github.com/scottprahl/grheat/actions/workflows/test.yaml
-   :alt: testing
+   :alt: Testing
 
-.. |docs-badge| image:: https://readthedocs.org/projects/grheat/badge?color=68CA66
-   :target: https://grheat.readthedocs.io
-   :alt: docs
+.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/grheat/badges/coverage.json
+   :target: https://github.com/scottprahl/grheat/actions/workflows/test.yaml
+   :alt: Coverage
 
-.. |downloads| image:: https://img.shields.io/pypi/dm/grheat?color=68CA66
+.. |pypi-badge| image:: https://img.shields.io/pypi/v/grheat?color=4c1
+   :target: https://pypi.org/project/grheat/
+   :alt: PyPI
+
+.. |pyversions-badge| image:: https://img.shields.io/pypi/pyversions/grheat?color=4c1
+   :target: https://pypi.org/project/grheat/
+   :alt: Python versions
+
+.. |conda-badge| image:: https://img.shields.io/conda/vn/conda-forge/grheat?label=conda&color=4c1
+   :target: https://github.com/conda-forge/grheat-feedstock
+   :alt: Conda
+
+.. |downloads-badge| image:: https://img.shields.io/pypi/dm/grheat?color=4c1
    :target: https://pypi.org/project/grheat/
    :alt: Downloads
 
-.. |lite-badge| image:: https://img.shields.io/badge/try-JupyterLite-68CA66.svg
+.. |license-badge| image:: https://img.shields.io/github/license/scottprahl/grheat?color=4c1
+   :target: https://github.com/scottprahl/grheat/blob/main/LICENSE.txt
+   :alt: License
+
+.. |readthedocs-badge| image:: https://readthedocs.org/projects/grheat/badge
+   :target: https://grheat.readthedocs.io
+   :alt: Docs
+
+.. |doi-badge| image:: https://img.shields.io/badge/DOI-10.5281%2Fzenodo.10030670-4c1
+   :target: https://doi.org/10.5281/zenodo.10030670
+   :alt: DOI
+
+.. |lite-badge| image:: https://img.shields.io/badge/try-JupyterLite-4c1.svg
    :target: https://scottprahl.github.io/grheat/
    :alt: Try JupyterLite
+
 
 grheat
 ======
 
-by Scott Prahl
-
-|pypi-badge| |github-badge| |conda-badge| |zenodo-badge|
-
-|license| |test-badge| |docs-badge| |downloads|
-
-|lite-badge|
+=================  =====================================================================
+**Testing**        |test-badge| |coverage-badge|
+**Package**        |pypi-badge| |conda-badge| |pyversions-badge| |downloads-badge|
+**Documentation**  |readthedocs-badge| |doi-badge| |license-badge|
+**Explore**        |lite-badge|
+=================  =====================================================================
 
 Green's Functions for the Heat Equation
 ---------------------------------------
@@ -102,7 +106,7 @@ you will generally want a numerical PDE solver instead.
 Full documentation, API reference, and example notebooks are available at
 ``grheat.readthedocs.io``:
 
-    |docs-badge|
+    |readthedocs-badge|
 
 Installation
 ------------

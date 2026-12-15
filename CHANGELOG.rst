@@ -3,6 +3,14 @@ Changelog
 
 0.6.0 (2026-12-15)
 ------------------
+* fix ``ExponentialVolumeSource(boundary="zero").continuous`` (and ``pulsed``) for ``z < 0``:
+  the closed form assumes ``z >= 0`` and gave values hundreds of times too large; it now
+  uses ``T(z) = -T(-z)``
+* add a coverage badge, ``make coverage``, and a CI coverage job (``fail_under = 95``)
+* add ``tests/test_branch_coverage.py``: image sources of the instantaneous solutions,
+  time arrays with several source times, and the deep and ``z < 0`` cases of the
+  zero-boundary ``ExponentialVolumeSource.continuous``
+* remove the unused internal helper ``_base.validate_positive_int``
 * fix ``ExponentialColumnSource``: results were too small by about ``1e7`` (an extra division
   by the heat capacity and a doubled ``exp(-mu_a z)`` weight), ignored ``diffusivity`` and
   ``capacity``, and had a depth quadrature that did not converge (up to 20% error)

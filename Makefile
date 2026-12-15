@@ -48,6 +48,7 @@ help:
 	@echo "  test            - Run pytest on python files"
 	@echo "  physverify-test - Physics verification checks (local only, not run in CI)"
 	@echo "  note-test       - Test all notebooks for errors"
+	@echo "  coverage        - Coverage report (terminal + htmlcov/)"
 	@echo ""
 	@echo "Check Targets:"
 	@echo "  rcheck          - All release checks (realclean, static checks, tests, builds)"
@@ -89,6 +90,15 @@ test:
 .PHONY: physverify-test
 physverify-test:
 	@$(RUN) pytest $(PYTEST_OPTS) --verbose tests/test_physverify.py
+
+.PHONY: coverage
+coverage:
+	@$(RM) .coverage
+	@$(RUN) pytest $(PYTEST_OPTS) tests --ignore=tests/test_all_notebooks.py --ignore=tests/test_physverify.py \
+	    --cov --cov-report= --cov-fail-under=0
+	@$(RUN) coverage report
+	@$(RUN) coverage html
+	@echo "HTML report in htmlcov/index.html"
 
 .PHONY: note-test
 note-test:
@@ -152,6 +162,7 @@ rcheck:
 	@$(MAKE) test
 	@$(MAKE) physverify-test
 	@$(MAKE) note-test
+	@$(MAKE) coverage
 	@echo "==> Builds (lite also builds dist)"
 	@$(MAKE) html
 	@$(MAKE) lite
@@ -236,7 +247,8 @@ clean: lite-clean
 	@find . -name '.DS_Store' -type f -delete
 	@find . -name '.ipynb_checkpoints' -type d -prune -exec $(RMR) {} +
 	@find . -name '.pytest_cache' -type d -prune -exec $(RMR) {} +
-	@$(RMR) .ruff_cache
+	@$(RMR) .ruff_cache htmlcov
+	@$(RM) .coverage
 	@$(RMR) docs/api docs/_build docs/.jupyter
 
 .PHONY: realclean

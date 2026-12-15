@@ -257,6 +257,11 @@ class ExponentialVolumeSource(HeatSource):
         if t <= 0:
             return zeta * 0
 
+        # The closed form below assumes z >= 0.  The zero-boundary solution is odd
+        # in z (the image is a sink mirrored through z = 0), so use T(z) = -T(-z).
+        if z < 0:
+            return -self._continuous_scalar_zero(-z, t)
+
         sqrt_tau = np.sqrt(tau)
         zz = zeta / 2 / sqrt_tau
 
@@ -270,11 +275,8 @@ class ExponentialVolumeSource(HeatSource):
         else:
             T += np.exp(tau - zeta) * scipy.special.erfc(arg)
 
-        arg = sqrt_tau + zz
-        if arg >= 0:
-            T -= np.exp(-(zz**2)) * scipy.special.erfcx(arg)
-        else:
-            T -= np.exp(tau + zeta) * scipy.special.erfc(arg)
+        # z >= 0 here, so this argument is never negative
+        T -= np.exp(-(zz**2)) * scipy.special.erfcx(sqrt_tau + zz)
 
         T *= scale
         return T

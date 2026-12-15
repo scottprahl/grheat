@@ -5,8 +5,6 @@ with shared initialization, string formatting, and scalar/array dispatch
 logic used by all concrete heat-source classes in the ``grheat`` package.
 """
 
-import operator
-
 import numpy as np
 
 water_heat_capacity = 4.184 * 1e6  # J/degree / m**3
@@ -26,26 +24,6 @@ def validate_positive(name: str, value: float) -> float:
     if value <= 0:
         raise ValueError(f"{name} must be positive")
     return value
-
-
-def validate_positive_int(name: str, value: int) -> int:
-    """Return a validated positive integer value.
-
-    Args:
-        name: Parameter name used in error messages.
-        value: Value to validate.
-
-    Returns:
-        The validated integer value.
-    """
-    try:
-        integer = operator.index(value)
-    except TypeError as exc:
-        raise TypeError(f"{name} must be an integer") from exc
-
-    if integer <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return integer
 
 
 def validate_pulse_duration(t_pulse: float) -> float:

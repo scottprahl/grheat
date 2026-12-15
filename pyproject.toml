@@ -54,6 +54,7 @@ docs = [
 ]
 dev = [
     "pytest",
+    "pytest-cov",
     "physverify>=0.11",
     "requests",
     "PyYAML",
@@ -130,6 +131,21 @@ pydocstyle.convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*.py" = ["D200", "D205", "F841"]
+
+[tool.coverage.run]
+source = ["grheat"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+# Never lower this to make a run pass; add the test the new code needs instead.
+fail_under = 95
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]
 
 [tool.check-manifest]
 ignore = [

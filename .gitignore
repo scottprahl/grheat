@@ -20,3 +20,5 @@ grheat/__pycache__/
 grheat.egg-info/
 tests/__pycache__/
 uv.lock
+htmlcov/
+.coverage
