@@ -1,27 +1,35 @@
 Releasing a new version
 
+# set the new version and find the previous tag
+  V=0.6.0
+  PREV=$(git describe --tags --abbrev=0)
+
 # make sure things are not broken and that files match up
   make rcheck
-  
-# update the version in grheat/__init__.py
-  git commit grheat/__init__.py -m 'update version'
 
-# update CHANGELOG.txt  `git shortlog 0.5.0..HEAD`
-  git commit CHANGELOG.txt -m 'update recent changes' 
+# update CHANGELOG.rst with a "$V (date)" section; recent changes are in
+  git shortlog $PREV..HEAD
+  git commit CHANGELOG.rst -m 'update recent changes'
+
+# update the version in grheat/__init__.py (the PyPI workflow fails if the
+# tag below does not match __version__)
+  sed -i '' "s/^__version__ = .*/__version__ = \"$V\"/" grheat/__init__.py
+  git commit grheat/__init__.py -m "version $V"
   git push
 
-# update lite implementation
+# update lite implementation (after the bump, so the wheel has the new version)
   make lite
   make lite-deploy
 
 # create release tag on github
-  git tag 0.5.0
-  git push origin 0.5.0
+  git tag $V
+  git push origin $V
 
 # manually publish release at
-  open https://github.com/scottprahl/grheat
+  open https://github.com/scottprahl/grheat/releases/new?tag=$V
 
 # verify action success
+  open https://github.com/scottprahl/grheat/actions
   open https://pypi.org/project/grheat/
   open https://grheat.readthedocs.io
 
