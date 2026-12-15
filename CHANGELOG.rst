@@ -1,6 +1,17 @@
 Changelog
 =========
 
+0.6.0 (2026-12-15)
+------------------
+* fix ``ExponentialColumnSource``: results were too small by about ``1e7`` (an extra division
+  by the heat capacity and a doubled ``exp(-mu_a z)`` weight), ignored ``diffusivity`` and
+  ``capacity``, and had a depth quadrature that did not converge (up to 20% error)
+* ``ExponentialColumnSource.instantaneous`` is now closed form (lateral Gaussian times the
+  ``ExponentialVolumeSource`` depth solution); ``continuous`` and ``pulsed`` integrate it in time
+* deprecate ``ExponentialColumnSource(n_quad=...)`` and ``check_convergence``; both are now ignored
+* add ``tests/test_physverify.py``: checks against Carslaw & Jaeger, heat-equation residuals,
+  boundary conditions and heat conservation; run locally with ``make physverify-test`` (not in CI)
+
 0.5.1 (2026-03-14)
 ------------------
 * get releases into sync again

@@ -108,11 +108,10 @@ def test_exponential_column_source_requires_positive_absorption(mu_a):
         grheat.ExponentialColumnSource(mu_a, 0, 0)
 
 
-@pytest.mark.parametrize("n_quad", [0, -1])
-def test_exponential_column_source_requires_positive_quadrature_count(n_quad):
-    """The exponential column source should require at least one quadrature node."""
-    with pytest.raises(ValueError, match="n_quad must be a positive integer"):
-        grheat.ExponentialColumnSource(1000, 0, 0, n_quad=n_quad)
+def test_exponential_column_source_n_quad_is_deprecated():
+    """n_quad is ignored by the closed-form column source and should warn."""
+    with pytest.warns(DeprecationWarning, match="n_quad"):
+        grheat.ExponentialColumnSource(1000, 0, 0, n_quad=10)
 
 
 def test_all_models_share_default_water_properties():

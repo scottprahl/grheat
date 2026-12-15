@@ -236,7 +236,8 @@ Exponential Column Source
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Boundary-condition comparison for continuous column-source heating — all three
-boundary conditions in a single plot.
+boundary conditions in a single plot. The temperature is evaluated 0.1 mm from the
+column axis, because on the axis itself the continuous solution is infinite.
 
 .. code-block:: python
 
@@ -245,13 +246,13 @@ boundary conditions in a single plot.
 
     for boundary in ["infinite", "adiabatic", "zero"]:
         source = grheat.ExponentialColumnSource(mu_a, xp=0, yp=0, boundary=boundary)
-        T = source.continuous(0, 0, z, 1.0) * 1e6
+        T = source.continuous(0.0001, 0, z, 1.0)
         plt.plot(z * 1000, T, label=boundary)
 
     plt.axvline(0, color="black", linestyle=":", linewidth=1)
     plt.xlabel("Depth (mm)")
     plt.ylabel("Temperature increase (°C)")
-    plt.title("Boundary conditions for continuous heating at t = 1 s")
+    plt.title("Boundary conditions for continuous heating at t = 1 s, 0.1 mm off axis")
     plt.legend()
     plt.grid(alpha=0.3)
     plt.show()

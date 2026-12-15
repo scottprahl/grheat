@@ -1,5 +1,10 @@
 #! /usr/bin/env python3
-"""Regression tests for exponential-column-source Green's function solutions."""
+"""Regression tests for exponential-column-source Green's function solutions.
+
+Expected values (in °C, water properties) come from the independent reference in
+tests/test_physverify.py: the Carslaw & Jaeger 10.2(5) depth integral of the point source done
+with scipy.integrate.quad, and its 10.4(1) time integral for continuous and pulsed sources.
+"""
 
 import numpy as np
 import pytest
@@ -9,7 +14,7 @@ import grheat
 
 def make_source():
     """Create a reusable exponential-column source for tests."""
-    return grheat.ExponentialColumnSource(mu_a=1 * 1000, xp=0, yp=0, boundary="infinite", n_quad=100)
+    return grheat.ExponentialColumnSource(mu_a=1 * 1000, xp=0, yp=0, boundary="infinite")
 
 
 class TestExponentialColumnSourceInstant:
@@ -18,16 +23,16 @@ class TestExponentialColumnSourceInstant:
     def test_instantaneous_scalar(self):
         """Verify scalar instantaneous temperatures for an exponential column source."""
         x, y, z, t = 0.0001, 0, 0, 1
-        expected_temperature = 3.343552
-        temperature = make_source().instantaneous(x, y, z, t) * 1e6
-        assert temperature == pytest.approx(expected_temperature, abs=1e-5)
+        expected_temperature = 43.78255
+        temperature = make_source().instantaneous(x, y, z, t)
+        assert temperature == pytest.approx(expected_temperature, rel=1e-6)
 
     def test_instantaneous_array_time(self):
         """Verify vectorized instantaneous temperatures for an exponential column source."""
         x, y, z = 0.0001, 0, 0
         t = np.array([1, 2, 3, 4, 5])
-        expected_temperature = np.array([3.343552, 1.843356, 1.176335, 0.830986, 0.626676])
-        temperature = make_source().instantaneous(x, y, z, t) * 1e6
+        expected_temperature = np.array([43.78255, 19.29796, 11.72718, 8.16548, 6.1362])
+        temperature = make_source().instantaneous(x, y, z, t)
         np.testing.assert_allclose(temperature, expected_temperature, rtol=1e-5)
 
 
@@ -37,16 +42,16 @@ class TestExponentialColumnSourceContinuous:
     def test_continuous_scalar(self):
         """Verify scalar continuous temperatures for an exponential column source."""
         x, y, z, t = 0.0001, 0, 0, 3
-        expected_temperature = 6.856171
-        temperature = make_source().continuous(x, y, z, t) * 1e6
-        assert temperature == pytest.approx(expected_temperature, abs=1e-5)
+        expected_temperature = 235.6574
+        temperature = make_source().continuous(x, y, z, t)
+        assert temperature == pytest.approx(expected_temperature, rel=1e-6)
 
     def test_continuous_array_time(self):
         """Verify vectorized continuous temperatures for an exponential column source."""
         x, y, z = 0.0001, 0, 0
         t = np.array([1, 2, 3, 4, 5])
-        expected_temperature = np.array([2.895831, 5.386845, 6.856171, 7.843278, 8.564113])
-        temperature = make_source().continuous(x, y, z, t) * 1e6
+        expected_temperature = np.array([192.0851, 220.6934, 235.6574, 245.4174, 252.4849])
+        temperature = make_source().continuous(x, y, z, t)
         np.testing.assert_allclose(temperature, expected_temperature, rtol=1e-5)
 
 
@@ -56,16 +61,16 @@ class TestExponentialColumnSourcePulsed:
     def test_pulsed_scalar(self):
         """Verify scalar pulsed temperatures for an exponential column source."""
         x, y, z, t, t_pulse = 0.0001, 0, 0, 1, 0.5
-        expected_temperature = 3.816487
-        temperature = make_source().pulsed(x, y, z, t, t_pulse) * 1e6
-        assert temperature == pytest.approx(expected_temperature, abs=1e-5)
+        expected_temperature = 63.59241
+        temperature = make_source().pulsed(x, y, z, t, t_pulse)
+        assert temperature == pytest.approx(expected_temperature, rel=1e-6)
 
     def test_pulsed_array_time(self):
         """Verify vectorized pulsed temperatures for an exponential column source."""
         x, y, z, t_pulse = 0.0001, 0, 0, 0.5
         t = np.array([1, 2, 3, 4, 5])
-        expected_temperature = np.array([3.816487, 2.119566, 1.305044, 0.901593, 0.670086])
-        temperature = make_source().pulsed(x, y, z, t, t_pulse) * 1e6
+        expected_temperature = np.array([63.59241, 22.86771, 13.11426, 8.88008, 6.563862])
+        temperature = make_source().pulsed(x, y, z, t, t_pulse)
         np.testing.assert_allclose(temperature, expected_temperature, rtol=1e-5)
 
 
@@ -191,28 +196,19 @@ class TestExponentialColumnSourceInstantVsPulsed:
         np.testing.assert_allclose(t1, t2, rtol=1e-3)
 
 
-class TestExponentialColumnSourceConvergence:
-    """Check quadrature convergence validation."""
+class TestExponentialColumnSourceDeprecations:
+    """The depth integral is now exact, so the quadrature controls are deprecated."""
 
-    def test_default_n_quad_converges(self):
-        """Default n_quad=100 should give small convergence error."""
-        source = make_source()
-        rel_diff = source.check_convergence(0.0001, 0, 0, 1.0)
-        assert rel_diff < 0.01
+    def test_n_quad_warns(self):
+        """Passing n_quad should warn and not change the result."""
+        with pytest.warns(DeprecationWarning, match="n_quad"):
+            source = grheat.ExponentialColumnSource(mu_a=1000, xp=0, yp=0, n_quad=5)
+        assert source.instantaneous(0.0001, 0, 0, 1.0) == make_source().instantaneous(0.0001, 0, 0, 1.0)
 
-    def test_low_n_quad_has_larger_error(self):
-        """A very low n_quad should produce a larger convergence error."""
-        source = grheat.ExponentialColumnSource(mu_a=1000, xp=0, yp=0, n_quad=5)
-        rel_diff = source.check_convergence(0.0001, 0, 0, 1.0)
-        assert rel_diff > make_source().check_convergence(0.0001, 0, 0, 1.0)
-
-    def test_convergence_with_array_time(self):
-        """check_convergence should work with array time inputs."""
-        source = make_source()
-        t = np.array([0.5, 1, 2, 5])
-        rel_diff = source.check_convergence(0.0001, 0, 0, t)
-        assert isinstance(rel_diff, float)
-        assert rel_diff < 0.01
+    def test_check_convergence_warns_and_returns_zero(self):
+        """check_convergence should warn and report zero difference."""
+        with pytest.warns(DeprecationWarning, match="check_convergence"):
+            assert make_source().check_convergence(0.0001, 0, 0, np.array([0.5, 1.0])) == 0.0
 
 
 class TestExponentialColumnSourceContinuousExtended:

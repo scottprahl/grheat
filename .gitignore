@@ -13,6 +13,8 @@ docs/.ipynb_checkpoints/
 docs/_build/
 docs/__pycache__/
 docs/api/
+docs/*pdf
+
 grheat/.DS_Store
 grheat/__pycache__/
 grheat.egg-info/

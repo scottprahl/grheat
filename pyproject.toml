@@ -54,6 +54,7 @@ docs = [
 ]
 dev = [
     "pytest",
+    "physverify>=0.11",
     "requests",
     "PyYAML",
     "ruff",
@@ -63,6 +64,7 @@ dev = [
     "pyroma",
     "black[jupyter]",
     "build",
+    "twine",
     "check-manifest",
     "libarchive-c",
     "setuptools",
@@ -93,6 +95,7 @@ target-version = ["py310", "py311", "py312", "py313", "py314"]
 testpaths = ["tests"]
 addopts = [
     "--ignore=tests/test_all_notebooks.py",
+    "--ignore=tests/test_physverify.py",
 ]
 
 [tool.pylint.format]
@@ -126,7 +129,6 @@ ignore = ["D100", "D101", "D102", "D103", "D104", "D105", "D212", "F403", "F405"
 pydocstyle.convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
-"docs/*.ipynb" = ["ALL"]
 "tests/*.py" = ["D200", "D205", "F841"]
 
 [tool.check-manifest]

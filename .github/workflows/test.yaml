@@ -46,4 +46,4 @@ jobs:
         run: |
           python -m pytest tests \
             --ignore=tests/test_all_notebooks.py \
-            --ignore=tests/test_absorbing_point.py
+            --ignore=tests/test_physverify.py

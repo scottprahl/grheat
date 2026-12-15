@@ -27,6 +27,7 @@ PORT            := 8000
 
 PYTEST_OPTS     :=
 SPHINX_OPTS     := -T -E -b html -d $(DOCS_DIR)/_build/doctrees -D language=en
+LINT_TARGETS    := grheat tests .github docs/conf.py docs/images/make_readme_images.py $(DOCS_DIR)/*.ipynb
 PYLINT_TARGETS  := $(PACKAGE)/*.py tests/*.py .github/scripts/update_citation.py docs/conf.py docs/images/make_readme_images.py
 YAML_TARGETS    := .github/workflows/citation.yaml .github/workflows/pypi.yaml .github/workflows/test.yaml .readthedocs.yaml
 RST_API_TARGETS := $(DOCS_DIR)/exponential_column_source.rst $(DOCS_DIR)/exponential_volume_source.rst $(DOCS_DIR)/line.rst $(DOCS_DIR)/plane.rst $(DOCS_DIR)/point.rst
@@ -34,35 +35,40 @@ RST_TARGETS     := README.rst CHANGELOG.rst
 
 .PHONY: help
 help:
+	@echo "Setup Targets:"
+	@echo "  venv            - Create/sync $(VENV) (python $(PY_VERSION), all extras)"
+	@echo ""
 	@echo "Build Targets:"
-	@echo "  dist           - Build sdist+wheel locally"
-	@echo "  html           - Build Sphinx HTML documentation"
-	@echo "  lab            - Start jupyterlab"
-	@echo "  readme         - README image generation"
+	@echo "  dist            - Build sdist+wheel locally"
+	@echo "  html            - Build Sphinx HTML documentation"
+	@echo "  lab             - Start jupyterlab"
+	@echo "  readme          - README image generation"
 	@echo ""
 	@echo "Test Targets:"
-	@echo "  test           - Run pytest on python files"
-	@echo "  note-test      - Test all notebooks for errors"
+	@echo "  test            - Run pytest on python files"
+	@echo "  physverify-test - Physics verification checks (local only, not run in CI)"
+	@echo "  note-test       - Test all notebooks for errors"
 	@echo ""
-	@echo "Packaging Targets:"
-	@echo "  rcheck         - Distribution release checks"
-	@echo "  manifest-check - Validate MANIFEST"
-	@echo "  pylint-check   - Same as lint above"
-	@echo "  pyroma-check   - Validate overall packaging"
-	@echo "  black-check    - Check formatting with black"
-	@echo "  rst-check      - Validate all RST files"
-	@echo "  ruff-check     - Lint all .py and .ipynb files"
-	@echo "  yaml-check     - Validate YAML files"
+	@echo "Check Targets:"
+	@echo "  rcheck          - All release checks (realclean, static checks, tests, builds)"
+	@echo "  black-check     - Check .py and .ipynb formatting with black"
+	@echo "  manifest-check  - Validate MANIFEST"
+	@echo "  pylint-check    - Lint with pylint (alias: lint)"
+	@echo "  pyroma-check    - Validate overall packaging"
+	@echo "  rst-check       - Validate all RST files"
+	@echo "  ruff-check      - Lint .py and .ipynb files with ruff"
+	@echo "  twine-check     - Validate dist/* metadata for PyPI"
+	@echo "  yaml-check      - Validate YAML files"
 	@echo ""
 	@echo "JupyterLite Targets:"
-	@echo "  lite           - Build JupyterLite site into $(OUT_DIR)"
-	@echo "  lite-serve     - Serve $(OUT_DIR) at http://$(HOST):$(PORT)"
-	@echo "  lite-deploy    - Upload to github"
+	@echo "  lite            - Build JupyterLite site into $(OUT_DIR)"
+	@echo "  lite-serve      - Serve $(OUT_DIR) at http://$(HOST):$(PORT)"
+	@echo "  lite-deploy     - Upload to github"
 	@echo ""
 	@echo "Clean Targets:"
-	@echo "  clean          - Remove build caches and docs output"
-	@echo "  lite-clean     - Remove JupyterLite outputs"
-	@echo "  realclean      - clean + remove $(VENV)"
+	@echo "  clean           - Remove build caches and docs output"
+	@echo "  lite-clean      - Remove JupyterLite outputs"
+	@echo "  realclean       - clean + remove $(VENV) and uv.lock"
 
 .PHONY: venv sync
 venv sync:
@@ -70,7 +76,7 @@ venv sync:
 
 .PHONY: dist
 dist:
-	$(RUN) python -m build
+	@$(RUN) python -m build
 
 .PHONY: readme
 readme:
@@ -78,11 +84,15 @@ readme:
 
 .PHONY: test
 test:
-	$(RUN) pytest $(PYTEST_OPTS) tests --ignore=tests/test_all_notebooks.py
+	@$(RUN) pytest $(PYTEST_OPTS) tests --ignore=tests/test_all_notebooks.py --ignore=tests/test_physverify.py
+
+.PHONY: physverify-test
+physverify-test:
+	@$(RUN) pytest $(PYTEST_OPTS) --verbose tests/test_physverify.py
 
 .PHONY: note-test
 note-test:
-	$(RUN) pytest --verbose tests/test_all_notebooks.py
+	@$(RUN) pytest $(PYTEST_OPTS) --verbose tests/test_all_notebooks.py
 
 .PHONY: html
 html:
@@ -105,36 +115,48 @@ rst-check:
 
 .PHONY: ruff-check
 ruff-check:
-	@$(RUN) ruff check grheat tests .github docs/conf.py docs/images/make_readme_images.py
+	@$(RUN) ruff check $(LINT_TARGETS)
 
 .PHONY: black-check
 black-check:
-	$(RUN) black --check grheat tests .github docs/conf.py docs/images/make_readme_images.py
+	@$(RUN) black --check $(LINT_TARGETS)
 
 .PHONY: manifest-check
 manifest-check:
-	$(RUN) check-manifest
+	@$(RUN) check-manifest
 
 .PHONY: pyroma-check
 pyroma-check:
-	$(RUN) pyroma -d .
+	@$(RUN) pyroma -d .
+
+.PHONY: twine-check
+twine-check:
+	@test -d dist || { echo "run 'make dist' first"; exit 1; }
+	@$(RUN) twine check --strict dist/*
 
 .PHONY: rcheck
 rcheck:
-	@echo "Running all release checks..."
+	@echo "==> Running all release checks"
+	@echo "==> Fresh environment"
 	@$(MAKE) realclean
+	@$(MAKE) venv
+	@echo "==> Static checks"
+	@$(MAKE) yaml-check
+	@$(MAKE) rst-check
 	@$(MAKE) ruff-check
 	@$(MAKE) black-check
 	@$(MAKE) pylint-check
-	@$(MAKE) rst-check
 	@$(MAKE) manifest-check
 	@$(MAKE) pyroma-check
+	@echo "==> Tests"
+	@$(MAKE) test
+	@$(MAKE) physverify-test
+	@$(MAKE) note-test
+	@echo "==> Builds (lite also builds dist)"
 	@$(MAKE) html
 	@$(MAKE) lite
-	@$(MAKE) dist
-	@$(MAKE) test
-	@$(MAKE) note-test
-	@echo "Release checks complete"
+	@$(MAKE) twine-check
+	@echo "==> Release checks complete"
 
 .PHONY: lite
 lite: lite-clean dist $(LITE_CONFIG)
