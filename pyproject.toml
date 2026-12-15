@@ -13,7 +13,7 @@ grheat = ["py.typed"]
 name = "grheat"
 authors = [{name = "Scott Prahl", email = "scott.prahl@oit.edu"}]
 description = "Green's functions for point, line, and planar heat sources."
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 readme = "README.rst"
 license = "MIT"
 license-files = ["LICENSE.txt"]
@@ -31,11 +31,11 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Physics",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 dynamic = ["version"]
 dependencies = [
@@ -90,7 +90,7 @@ version = {attr = "grheat.__version__"}
 
 [tool.black]
 line-length = 110
-target-version = ["py310", "py311", "py312", "py313", "py314"]
+target-version = ["py311", "py312", "py313", "py314", "py315"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

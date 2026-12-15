@@ -1,7 +1,7 @@
 PACKAGE         := grheat
 GITHUB_USER     := scottprahl
 
-PY_VERSION      ?= 3.14
+PY_VERSION      ?= 3.15
 VENV            ?= .venv
 UV              ?= uv
 RUN             := $(UV) run --extra dev

@@ -31,7 +31,7 @@ jobs:
 
       - name: Measure coverage
         env:
-          UV_PYTHON: "3.14"
+          UV_PYTHON: "3.15"
         run: make coverage
 
       - name: Upload the HTML report
@@ -48,7 +48,7 @@ jobs:
       - name: Publish the coverage badge
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
-          UV_PYTHON: "3.14"
+          UV_PYTHON: "3.15"
         run: |
           # read the total only; make coverage already enforced fail_under
           pct=$(uv run --extra dev coverage report --format=total \
@@ -87,7 +87,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python-version: ["3.10", "3.14"]
+        python-version: ["3.11", "3.15"]
 
     steps:
       - name: Checkout sources
