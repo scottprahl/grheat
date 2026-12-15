@@ -6,7 +6,7 @@ Changelog
 * fix ``ExponentialVolumeSource(boundary="zero").continuous`` (and ``pulsed``) for ``z < 0``:
   the closed form assumes ``z >= 0`` and gave values hundreds of times too large; it now
   uses ``T(z) = -T(-z)``
-* add a coverage badge, ``make coverage``, and a CI coverage job (``fail_under = 95``)
+* add a coverage badge, ``make coverage``, and a CI coverage job (``fail_under = 100``)
 * add ``tests/test_branch_coverage.py``: image sources of the instantaneous solutions,
   time arrays with several source times, and the deep and ``z < 0`` cases of the
   zero-boundary ``ExponentialVolumeSource.continuous``
