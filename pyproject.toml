@@ -40,7 +40,6 @@ classifiers = [
 dynamic = ["version"]
 dependencies = [
     "numpy",
-    "matplotlib",
     "scipy",
 ]
 
@@ -55,6 +54,7 @@ docs = [
 dev = [
     "pytest",
     "pytest-cov",
+    "matplotlib",
     "physverify>=0.11",
     "requests",
     "PyYAML",

@@ -123,6 +123,9 @@ Or with ``conda``:
 
     conda install -c conda-forge grheat
 
+``grheat`` itself needs only ``numpy`` and ``scipy``.  The examples below and the
+notebooks plot with ``matplotlib``, which you install separately (``pip install matplotlib``).
+
 If you want to run the notebooks in the browser with no local installation, use the
 JupyterLite deployment on GitHub Pages:
 

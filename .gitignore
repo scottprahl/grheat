@@ -22,3 +22,6 @@ tests/__pycache__/
 uv.lock
 htmlcov/
 .coverage
+
+# local copy of the conda-forge recipe (copied into the feedstock at release)
+meta.yaml

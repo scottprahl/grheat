@@ -3,6 +3,8 @@ Changelog
 
 0.6.0 (2026-12-15)
 ------------------
+* drop ``matplotlib`` from the runtime dependencies; it was only used in docstring examples
+  and notebooks (install it separately to run them)
 * fix ``ExponentialVolumeSource(boundary="zero").continuous`` (and ``pulsed``) for ``z < 0``:
   the closed form assumes ``z >= 0`` and gave values hundreds of times too large; it now
   uses ``T(z) = -T(-z)``
