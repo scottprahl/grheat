@@ -9,6 +9,8 @@ on:    # yamllint disable-line rule:truthy
 jobs:
   update-citation:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # pushes the updated CITATION.cff and README.rst
 
     steps:
       - name: Checkout code
@@ -26,16 +28,23 @@ jobs:
         run: |
           pip install requests PyYAML
 
+      # Normally a no-op: release.txt runs this script with --local before
+      # tagging.  It fixes the date if the release is published on a later day.
       - name: Update CITATION.cff and README.rst
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_DATE: ${{ github.event.release.published_at }}
         run: |
           python .github/scripts/update_citation.py
 
-      - name: Commit and Push CITATION.cff Update
+      - name: Commit and push any citation changes
+        env:
+          TAG: ${{ github.event.release.tag_name || 'latest release' }}
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git diff --exit-code || (
             git add CITATION.cff README.rst &&
-            git commit -m "Update CITATION.cff with latest release date" &&
+            git commit -m "Update citation for $TAG" &&
             git push
           )

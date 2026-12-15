@@ -14,7 +14,11 @@ Releasing a new version
 # update the version in grheat/__init__.py (the PyPI workflow fails if the
 # tag below does not match __version__)
   sed -i '' "s/^__version__ = .*/__version__ = \"$V\"/" grheat/__init__.py
-  git commit grheat/__init__.py -m "version $V"
+
+# set CITATION.cff and the README citation to $V and today's date, so the
+# tagged commit that Zenodo archives is already correct
+  make citation
+  git commit grheat/__init__.py CITATION.cff README.rst -m "version $V"
   git push
 
 # update lite implementation (after the bump, so the wheel has the new version)

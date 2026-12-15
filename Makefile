@@ -43,6 +43,7 @@ help:
 	@echo "  html            - Build Sphinx HTML documentation"
 	@echo "  lab             - Start jupyterlab"
 	@echo "  readme          - README image generation"
+	@echo "  citation        - Set CITATION.cff/README citation to __version__ and today"
 	@echo ""
 	@echo "Test Targets:"
 	@echo "  test            - Run pytest on python files"
@@ -78,6 +79,10 @@ venv sync:
 .PHONY: dist
 dist:
 	@$(RUN) python -m build
+
+.PHONY: citation
+citation:
+	@$(RUN) python .github/scripts/update_citation.py --local
 
 .PHONY: readme
 readme:

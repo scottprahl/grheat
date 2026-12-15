@@ -30,8 +30,8 @@
    :target: https://grheat.readthedocs.io
    :alt: Docs
 
-.. |doi-badge| image:: https://img.shields.io/badge/DOI-10.5281%2Fzenodo.10030670-4c1
-   :target: https://doi.org/10.5281/zenodo.10030670
+.. |doi-badge| image:: https://img.shields.io/badge/DOI-10.5281%2Fzenodo.10030669-4c1
+   :target: https://doi.org/10.5281/zenodo.10030669
    :alt: DOI
 
 .. |lite-badge| image:: https://img.shields.io/badge/try-JupyterLite-4c1.svg
@@ -270,9 +270,13 @@ column axis, because on the axis itself the continuous solution is infinite.
 Citation
 --------
 
-If you use ``grheat`` in academic, instructional, or applied technical work, please cite:
+If you use ``grheat`` in academic, instructional, or applied technical work, please cite it.
+The DOI below, `10.5281/zenodo.10030669 <https://doi.org/10.5281/zenodo.10030669>`_, is the
+Zenodo *concept* DOI: it always resolves to the latest release.  To cite the specific version
+you used, open that link, pick your version from the list of versions on the Zenodo page, and
+cite the DOI shown for that release instead.
 
-Prahl, S. (2026). *grheat: a python module for heat transfer Green's functions* (Version 0.5.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.10030670
+Prahl, S. (2026). *grheat: a python module for heat transfer Green's functions* (Version 0.5.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.10030669
 
 BibTeX:
 
@@ -282,7 +286,7 @@ BibTeX:
       author  = {Scott Prahl},
       title   = {{grheat}: a python module for heat transfer {G}reen's functions},
       url     = {https://github.com/scottprahl/grheat},
-      doi     = {10.5281/zenodo.10030670},
+      doi     = {10.5281/zenodo.10030669},
       year    = {2026},
       version = {0.5.1},
       publisher = {Zenodo}

@@ -1,7 +1,20 @@
-"""Update CITATION.cff and README.rst citation data from the latest GitHub release."""
+"""Update CITATION.cff and README.rst citation data for a release.
+
+Run locally just before tagging, so the tagged commit (which Zenodo archives) already
+carries the right version and date::
+
+    python .github/scripts/update_citation.py --local
+
+The citation workflow runs it without ``--local`` after a release is published.  It then
+uses the release's tag and date (from the workflow environment, or the GitHub API), and
+fails if the tag does not match ``__version__``.
+"""
 
 from __future__ import annotations
 
+import argparse
+import datetime
+import os
 import re
 from pathlib import Path
 
@@ -18,24 +31,29 @@ HEADERS = {
 }
 
 
-def get_release_date() -> tuple[str, str]:
-    """Return the latest GitHub release date and year.
+def get_release_date() -> tuple[str, str, str]:
+    """Return the release tag, date, and year.
+
+    The ``RELEASE_TAG`` and ``RELEASE_DATE`` environment variables (set by the workflow from
+    the release event) are used when present; otherwise the latest GitHub release is fetched.
 
     Returns:
-        tuple[str, str]: The ISO release date and four-digit release year.
+        tuple[str, str, str]: The tag without a leading ``v``, ISO release date, and year.
     """
-    response = requests.get(GITHUB_API_URL, timeout=10, headers=HEADERS)
-    response.raise_for_status()
-    release_info = response.json()
+    tag = os.environ.get("RELEASE_TAG", "")
+    published = os.environ.get("RELEASE_DATE", "")
+    if not (tag and published):
+        response = requests.get(GITHUB_API_URL, timeout=10, headers=HEADERS)
+        response.raise_for_status()
+        release_info = response.json()
+        tag = release_info.get("tag_name", "")
+        published = release_info["published_at"]
 
-    release_date = release_info["published_at"].split("T")[0]
+    release_date = published.split("T")[0]
     release_year = release_date.split("-")[0]
-    tag_version = release_info.get("tag_name", "").lstrip("v")
-    print(
-        f"GitHub latest release -> tag: {release_info.get('tag_name')}, "
-        f"version (from tag): {tag_version}, date: {release_date}"
-    )
-    return release_date, release_year
+    tag_version = tag.lstrip("v")
+    print(f"GitHub release -> tag: {tag}, date: {release_date}")
+    return tag_version, release_date, release_year
 
 
 def get_code_version() -> str:
@@ -135,7 +153,7 @@ def update_readme(version: str, year: str) -> None:
     )
     text = re.sub(r"\(Version [^)]+\)", f"(Version {version})", text)
     text = re.sub(
-        r"(@software\{[A-Za-z0-9_]+_prahl_)(\d{4})(\s*,)",
+        r"(@software\{[A-Za-z0-9_]*_)(\d{4})(\s*,)",
         lambda match: f"{match.group(1)}{year}{match.group(3)}",
         text,
     )
@@ -158,13 +176,28 @@ def update_readme(version: str, year: str) -> None:
 
 
 def main() -> None:
-    """Update citation metadata files from the latest GitHub release.
+    """Update citation metadata files for a release.
 
     Returns:
         None: This function orchestrates the citation metadata update workflow.
     """
-    release_date, year = get_release_date()
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--local",
+        action="store_true",
+        help="use __version__ and today's date instead of the published GitHub release",
+    )
+    args = parser.parse_args()
+
     version = get_code_version()
+    if args.local:
+        release_date = datetime.date.today().isoformat()
+        year = release_date[:4]
+    else:
+        tag_version, release_date, year = get_release_date()
+        if tag_version != version:
+            raise SystemExit(f"release tag {tag_version} does not match __version__ {version}")
+
     update_citation(version, release_date, year)
     update_readme(version, year)
 
