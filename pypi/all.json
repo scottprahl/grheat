@@ -1,24 +1,24 @@
 {
   "grheat": {
     "releases": {
-      "0.5.1": [
+      "0.6.0": [
         {
           "comment_text": "",
           "digests": {
-            "md5": "7bf24673711108270eb915caebaa1bbb",
-            "sha256": "1a625b544ddcf253b0f305242eb3c519ed9b76c4bd7cec2dd9f2b5a3c2f9e9e7"
+            "md5": "869c3f9a5ee79379d69e266aafeea98f",
+            "sha256": "9f0d96277481505ab9138c74a1e4eda684821a8579542302aed85c47c523131e"
           },
           "downloads": -1,
-          "filename": "grheat-0.5.1-py3-none-any.whl",
+          "filename": "grheat-0.6.0-py3-none-any.whl",
           "has_sig": false,
-          "md5_digest": "7bf24673711108270eb915caebaa1bbb",
+          "md5_digest": "869c3f9a5ee79379d69e266aafeea98f",
           "packagetype": "bdist_wheel",
           "python_version": "py3",
-          "requires_python": ">=3.10",
-          "size": 22449,
-          "upload_time": "2026-03-14T19:04:38.643929Z",
-          "upload_time_iso_8601": "2026-03-14T19:04:38.643929Z",
-          "url": "./grheat-0.5.1-py3-none-any.whl",
+          "requires_python": ">=3.11",
+          "size": 26216,
+          "upload_time": "2026-12-16T03:40:46.980800Z",
+          "upload_time_iso_8601": "2026-12-16T03:40:46.980800Z",
+          "url": "./grheat-0.6.0-py3-none-any.whl",
           "yanked": false,
           "yanked_reason": null
         }
