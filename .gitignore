@@ -25,3 +25,4 @@ htmlcov/
 
 # local copy of the conda-forge recipe (copied into the feedstock at release)
 meta.yaml
+.gh-pages/
