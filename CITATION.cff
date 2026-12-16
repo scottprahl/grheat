@@ -5,7 +5,9 @@ authors:
 cff-version: 1.2.0
 date-released: '2026-03-14'
 doi: 10.5281/zenodo.10030669
+license: MIT
 message: If you use this software, please cite it as below.
 title: 'grheat: a python module for heat transfer Green''s functions'
+repository-code: https://github.com/scottprahl/grheat
 url: https://doi.org/10.5281/zenodo.10030669
 version: 0.5.1

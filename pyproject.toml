@@ -12,7 +12,7 @@ grheat = ["py.typed"]
 [project]
 name = "grheat"
 authors = [{name = "Scott Prahl", email = "scott.prahl@oit.edu"}]
-description = "Green's functions for point, line, and planar heat sources."
+description = "Green's functions for point, line, plane, and exponential heat sources."
 requires-python = ">=3.11"
 readme = "README.rst"
 license = "MIT"
@@ -24,6 +24,8 @@ keywords = [
     "point source",
     "line source",
     "plane source",
+    "exponential source",
+    "laser heating",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -122,7 +124,7 @@ disable = [
 
 [tool.ruff]
 line-length = 110
-exclude = [".git", "__pycache__", "docs", "miepython"]
+exclude = [".git", "__pycache__", "docs"]
 
 [tool.ruff.lint]
 select = ["D", "E", "F", "W"]
@@ -156,4 +158,5 @@ ignore = [
     "release.txt",
     "docs/**",
     "grheat/jupyter_lite_config.json",
+    "tests/test_all_notebooks.py",
 ]

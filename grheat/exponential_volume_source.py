@@ -236,7 +236,7 @@ class ExponentialVolumeSource(HeatSource):
                 radiant_exposure = 1 / (0.01 * 0.01)  # 1 J/cm² = 10⁴ J/m²
                 t = np.linspace(0, 500, 100) / 1000   # seconds
 
-                medium = grheat.ExponentialVolumeSource(mua, tp)
+                medium = grheat.ExponentialVolumeSource(mu_a, tp)
                 T = medium.instantaneous(z, t) * radiant_exposure
 
                 plt.plot(t * 1000, T, color='blue')
@@ -445,7 +445,7 @@ class ExponentialVolumeSource(HeatSource):
                 irradiance = 1 / (0.01 * 0.01)        # 1 W/cm² = 10⁴ W/m²
                 t = np.linspace(0, 500, 100) / 1000   # seconds
 
-                medium = grheat.ExponentialVolumeSource(mua)
+                medium = grheat.ExponentialVolumeSource(mu_a)
                 T = medium.continuous(z, t) * irradiance
 
                 plt.plot(t * 1000, T, color='blue')
@@ -494,13 +494,13 @@ class ExponentialVolumeSource(HeatSource):
                 radiant_exposure = 1 / (0.01 * 0.01)  # 1 J/cm²
                 t = np.linspace(0, 500, 100) / 1000   # seconds
 
-                medium = grheat.ExponentialVolumeSource(mua)
+                medium = grheat.ExponentialVolumeSource(mu_a)
                 T = medium.pulsed(z, t, t_pulse) * radiant_exposure
 
                 plt.plot(t * 1000, T, color='blue')
                 plt.xlabel("Time (ms)")
                 plt.ylabel("Surface Temperature Increase (°C)")
-                plt.title("1 J/cm² pulse lasting %.0f ms" % t_pulse)
+                plt.title("1 J/cm² pulse lasting %.0f ms" % (t_pulse * 1000))
                 plt.show()
         """
         validate_pulse_duration(t_pulse)

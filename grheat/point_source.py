@@ -171,30 +171,30 @@ class Point(HeatSource):
             Temperature increase in °C at the specified location(s) and time(s).
 
         Example:
-        .. code-block:: python
+            .. code-block:: python
 
-            import grheat
-            import numpy as np
-            import matplotlib.pyplot as plt
+                import grheat
+                import numpy as np
+                import matplotlib.pyplot as plt
 
-            # Define time, source, and observation points
-            t = np.linspace(10, 500, 100) / 1000  # seconds
-            x, y, z = 0, 0, 0                     # meters
-            xp, yp, zp = 0, 0, 0.001              # meters
-            t_p = 0                               # seconds
+                # Define time, source, and observation points
+                t = np.linspace(10, 500, 100) / 1000  # seconds
+                x, y, z = 0, 0, 0                     # meters
+                xp, yp, zp = 0, 0, 0.001              # meters
+                tp = 0                                # seconds
 
-            # Create a Point object representing the heat source
-            point = grheat.Point(xp, yp, zp, tp)
+                # Create a Point object representing the heat source
+                point = grheat.Point(xp, yp, zp, tp)
 
-            # Calculate the temperature rise due to a pulsed heat source
-            T = point.instantaneous(x, y, z, t)
+                # Calculate the temperature rise due to an instantaneous 1 J source
+                T = point.instantaneous(x, y, z, t)
 
-            # Plot the temperature rise over time
-            plt.plot(t * 1000, T, color='blue')
-            plt.xlabel("Time (ms)")
-            plt.ylabel("Temperature Increase (°C)")
-            plt.title("1J pulse lasting %.0f ms" % t_pulse)
-            plt.show()
+                # Plot the temperature rise over time
+                plt.plot(t * 1000, T, color='blue')
+                plt.xlabel("Time (ms)")
+                plt.ylabel("Temperature Increase (°C)")
+                plt.title("Instantaneous 1 J point source 1 mm deep")
+                plt.show()
         """
         return self._dispatch_over_t_and_tp(t, lambda tt, tp: self._instantaneous(x, y, z, tt, tp))
 
@@ -297,14 +297,14 @@ class Point(HeatSource):
                 # Create a Point object representing the heat source
                 point = grheat.Point(xp, yp, zp)
 
-                # Calculate the temperature rise due to a pulsed heat source
+                # Calculate the temperature rise due to a continuous 1 W source
                 T = point.continuous(x, y, z, t)
 
                 # Plot the temperature rise over time
                 plt.plot(t * 1000, T, color='blue')
                 plt.xlabel("Time (ms)")
                 plt.ylabel("Temperature Increase (°C)")
-                plt.title("1J pulse lasting %.0f ms" % t_pulse)
+                plt.title("Continuous 1 W point source 1 mm deep")
                 plt.show()
         """
         return self._dispatch_over_t_and_tp(t, lambda tt, tp: self._continuous(x, y, z, tt - tp))
@@ -350,14 +350,14 @@ class Point(HeatSource):
                 # Create a Point object representing the heat source
                 medium = grheat.Point(xp, yp, zp)
 
-                # Calculate the temperature rise due to a pulsed heat source
+                # Calculate the temperature rise due to a 1 J pulse
                 T = medium.pulsed(x, y, z, t, t_pulse)
 
                 # Plot the temperature rise over time
                 plt.plot(t * 1000, T, color='blue')
                 plt.xlabel("Time (ms)")
                 plt.ylabel("Temperature Increase (°C)")
-                plt.title("1J pulse lasting %.0f ms" % t_pulse)
+                plt.title("1 J pulse lasting %.0f ms" % (t_pulse * 1000))
                 plt.show()
         """
         validate_pulse_duration(t_pulse)

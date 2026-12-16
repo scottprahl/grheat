@@ -161,24 +161,24 @@ class Plane(HeatSource):
             Temperature increase in degrees Celsius at the depth(s) and time(s).
 
         Example:
-        .. code-block:: python
+            .. code-block:: python
 
-            import grheat
-            import numpy as np
-            import matplotlib.pyplot as plt
+                import grheat
+                import numpy as np
+                import matplotlib.pyplot as plt
 
-            t = np.linspace(0, 500, 100) / 1000   # seconds
-            z = 0                                 # meters
-            zp = 0.001                            # meters
+                t = np.linspace(0, 500, 100) / 1000   # seconds
+                z = 0                                 # meters
+                zp = 0.001                            # meters
 
-            plane = grheat.Plane(zp)
-            T = plane.instantaneous(z, t)
+                plane = grheat.Plane(zp)
+                T = plane.instantaneous(z, t)
 
-            plt.plot(t * 1000, T, color='blue')
-            plt.xlabel("Time (ms)")
-            plt.ylabel("Temperature Increase (°C)")
-            plt.title("Temperature Rise due to 1 J/m² Instant Planar Source")
-            plt.show()
+                plt.plot(t * 1000, T, color='blue')
+                plt.xlabel("Time (ms)")
+                plt.ylabel("Temperature Increase (°C)")
+                plt.title("Temperature Rise due to 1 J/m² Instant Planar Source")
+                plt.show()
 
         """
         return self._dispatch_over_t_and_tp(t, lambda tt, tp: self._instantaneous(z, tt, tp))
@@ -293,7 +293,7 @@ class Plane(HeatSource):
                 plt.plot(t * 1000, T, color='blue')
                 plt.xlabel("Time (ms)")
                 plt.ylabel("Temperature Increase at z=0 (°C)")
-                plt.title("1J pulse lasting %.0f ms" % t_pulse)
+                plt.title("1 J/m² pulse lasting %.0f ms" % (t_pulse * 1000))
                 plt.show()
         """
         validate_pulse_duration(t_pulse)
