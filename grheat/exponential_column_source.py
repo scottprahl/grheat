@@ -204,6 +204,28 @@ class ExponentialColumnSource(HeatSource):
 
         Returns:
             Temperature increase at the requested point(s) [°C].
+
+        Example:
+            .. code-block:: python
+
+                import grheat
+                import numpy as np
+                import matplotlib.pyplot as plt
+
+                mu_a = 1000                           # 1/m
+                z = np.linspace(0, 0.003, 100)        # meters
+
+                source = grheat.ExponentialColumnSource(mu_a, xp=0, yp=0)
+
+                for t in [0.01, 0.1, 1]:              # seconds
+                    T = source.instantaneous(0, 0, z, t)
+                    plt.plot(z * 1000, T, label="%g s" % t)
+
+                plt.xlabel("Depth (mm)")
+                plt.ylabel("Temperature Increase (°C)")
+                plt.title("1 J instant point illumination, on the column axis")
+                plt.legend()
+                plt.show()
         """
         return self._dispatch_over_t_and_tp(t, lambda tt, tp: self._instantaneous(x, y, z, tt - tp))
 
@@ -273,6 +295,27 @@ class ExponentialColumnSource(HeatSource):
 
         Returns:
             Temperature increase at the requested point(s) [°C].
+
+        Example:
+            .. code-block:: python
+
+                import grheat
+                import numpy as np
+                import matplotlib.pyplot as plt
+
+                mu_a = 1000                           # 1/m
+                t = np.linspace(0.01, 1, 50)          # seconds
+
+                source = grheat.ExponentialColumnSource(mu_a, xp=0, yp=0, boundary="adiabatic")
+
+                # 0.1 mm off axis, because on the axis the continuous solution is infinite
+                T = source.continuous(0.0001, 0, 0, t)
+
+                plt.plot(t * 1000, T, color='blue')
+                plt.xlabel("Time (ms)")
+                plt.ylabel("Surface Temperature Increase (°C)")
+                plt.title("Continuous 1 W point illumination, 0.1 mm off axis")
+                plt.show()
         """
         return self._dispatch_over_t_and_tp(t, lambda tt, tp: self._continuous(x, y, z, tt - tp))
 
@@ -298,6 +341,26 @@ class ExponentialColumnSource(HeatSource):
 
         Returns:
             Temperature increase at the requested point(s) [°C].
+
+        Example:
+            .. code-block:: python
+
+                import grheat
+                import numpy as np
+                import matplotlib.pyplot as plt
+
+                mu_a = 1000                           # 1/m
+                t_pulse = 0.100                       # seconds
+                t = np.linspace(0.01, 0.5, 50)        # seconds
+
+                source = grheat.ExponentialColumnSource(mu_a, xp=0, yp=0, boundary="adiabatic")
+                T = source.pulsed(0.0001, 0, 0, t, t_pulse)
+
+                plt.plot(t * 1000, T, color='blue')
+                plt.xlabel("Time (ms)")
+                plt.ylabel("Surface Temperature Increase (°C)")
+                plt.title("1 J pulse lasting %.0f ms, 0.1 mm off axis" % (t_pulse * 1000))
+                plt.show()
         """
         validate_pulse_duration(t_pulse)
         T = self.continuous(x, y, z, t)

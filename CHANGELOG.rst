@@ -35,6 +35,7 @@ Documentation
   how to cite a specific version
 * document the sign typo in equations (16) and (17) of Prahl (1995)
 * rerun all example notebooks against this release
+* add docstring examples to ``ExponentialColumnSource``
 
 Testing and tooling
 
@@ -48,6 +49,7 @@ Testing and tooling
 * the PyPI workflow fails if the release tag does not match ``__version__``; ``make citation``
   sets ``CITATION.cff`` before tagging
 * keep the GPL-licensed ``tests/test_all_notebooks.py`` out of the sdist
+* update GitHub Actions to checkout, setup-python and upload-artifact v7 and setup-uv 10.4.2
 
 0.5.1 (2026-03-14)
 ------------------
