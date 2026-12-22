@@ -108,13 +108,9 @@ class Line(HeatSource):
         Returns:
             Formatted line-source configuration details.
         """
-        return (
-            f"Line Properties:\n" f"yp: {self.yp} meters\n" f"zp: {self.zp} meters\n"
-        ) + self._str_common()
+        return (f"Line Properties:\n" f"yp: {self.yp} meters\n" f"zp: {self.zp} meters\n") + self._str_common()
 
-    def _instantaneous(
-        self, y: float | np.ndarray, z: float | np.ndarray, t: float, tp: float
-    ) -> float | np.ndarray:
+    def _instantaneous(self, y: float | np.ndarray, z: float | np.ndarray, t: float, tp: float) -> float | np.ndarray:
         """
         Calculate temperature rise due to a 1 J/m instantaneous x-line source at time t.
 
@@ -156,9 +152,7 @@ class Line(HeatSource):
 
         return T
 
-    def instantaneous(
-        self, y: float | np.ndarray, z: float | np.ndarray, t: float | np.ndarray
-    ) -> float | np.ndarray:
+    def instantaneous(self, y: float | np.ndarray, z: float | np.ndarray, t: float | np.ndarray) -> float | np.ndarray:
         """
         Calculate the temperature rise due to a 1 J/m instant x-line source.
 
@@ -233,9 +227,7 @@ class Line(HeatSource):
 
         return T
 
-    def continuous(
-        self, y: float | np.ndarray, z: float | np.ndarray, t: float | np.ndarray
-    ) -> float | np.ndarray:
+    def continuous(self, y: float | np.ndarray, z: float | np.ndarray, t: float | np.ndarray) -> float | np.ndarray:
         """
         Calculate temperature rise due to a 1W/m continuous x-line source.
 

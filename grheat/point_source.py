@@ -94,10 +94,7 @@ class Point(HeatSource):
             Formatted point-source configuration details.
         """
         return (
-            f"Point Properties:\n"
-            f"xp: {self.xp} meters\n"
-            f"yp: {self.yp} meters\n"
-            f"zp: {self.zp} meters\n"
+            f"Point Properties:\n" f"xp: {self.xp} meters\n" f"yp: {self.yp} meters\n" f"zp: {self.zp} meters\n"
         ) + self._str_common()
 
     def _instantaneous(
@@ -198,9 +195,7 @@ class Point(HeatSource):
         """
         return self._dispatch_over_t_and_tp(t, lambda tt, tp: self._instantaneous(x, y, z, tt, tp))
 
-    def distance(
-        self, x: float | np.ndarray, y: float | np.ndarray, z: float | np.ndarray
-    ) -> float | np.ndarray:
+    def distance(self, x: float | np.ndarray, y: float | np.ndarray, z: float | np.ndarray) -> float | np.ndarray:
         """Calculate the distance from a field point to the source.
 
         Args:

@@ -469,9 +469,7 @@ def test_column_conserves_heat():
     w = 30 * np.sqrt(KAPPA * t)
     E = (
         RHOC
-        * dblquad(
-            lambda z, rho: 2 * np.pi * rho * src.instantaneous(rho, 0, z, t), 0, w, 0, w + 0.02, epsrel=1e-10
-        )[0]
+        * dblquad(lambda z, rho: 2 * np.pi * rho * src.instantaneous(rho, 0, z, t), 0, w, 0, w + 0.02, epsrel=1e-10)[0]
     )
     assert E == pytest.approx(1.0, rel=1e-7)
 

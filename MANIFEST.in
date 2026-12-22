@@ -3,6 +3,3 @@ include README.rst
 include CHANGELOG.rst
 include CITATION.cff
 include grheat/py.typed
-
-# adapted from a GPL-3.0 original, so keep it out of the MIT-licensed sdist
-exclude tests/test_all_notebooks.py

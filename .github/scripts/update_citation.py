@@ -1,206 +1,167 @@
-"""Update CITATION.cff and README.rst citation data for a release.
+"""Update or check the citation in CITATION.cff and README.rst.
 
-Run locally just before tagging, so the tagged commit (which Zenodo archives) already
-carries the right version and date::
+Run this before tagging a release (``make citation``), after bumping
+``__version__`` in ``PACKAGE/__init__.py``, so the tagged commit (and the
+sdist, wheel and Zenodo record made from it) carries the right citation.
 
-    python .github/scripts/update_citation.py --local
+Update mode (default) sets:
+    * CITATION.cff: version, date-released, preferred-citation.version and .year
+    * README.rst: the year and "(Version X.Y.Z)" in the prose citation, and the
+      year in the BibTeX key and the BibTeX year and version fields
+    * CHANGELOG.rst: "(unreleased)" in the top entry becomes the release date,
+      if that entry is for ``__version__``
 
-The citation workflow runs it without ``--local`` after a release is published.  It then
-uses the release's tag and date (from the workflow environment, or the GitHub API), and
-fails if the tag does not match ``__version__``.
+Check mode (``--check``, used by ``make rcheck`` and the PyPI workflow) changes
+nothing.  It exits with status 1 if the top CHANGELOG.rst entry is not a dated
+entry for ``__version__``, if either citation file's version differs from
+``__version__``, or, with ``--tag``, if the release tag differs from it.  The
+CHANGELOG is the one place that records the version about to be released, so
+this is what catches a ``__version__`` that was never bumped.
+
+The Zenodo DOI and URL are stable and are not modified.
+
+This file is identical in every repo and comes from the repo-baseline skill.
+PACKAGE is the project name in pyproject.toml.
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime
-import os
 import re
+import sys
+import tomllib
 from pathlib import Path
 
-import requests
 import yaml
 
-USERNAME = "scottprahl"
-REPO = "grheat"
-GITHUB_API_URL = f"https://api.github.com/repos/{USERNAME}/{REPO}/releases/latest"
+PACKAGE = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["name"]
+CITATION = Path("CITATION.cff")
+README = Path("README.rst")
+CHANGELOG = Path("CHANGELOG.rst")
 
-HEADERS = {
-    "User-Agent": f"{REPO}-citation-updater",
-    "Accept": "application/vnd.github+json",
-}
+# a release heading such as "0.6.1 (2026-01-05)" or "0.7.0 (unreleased)", underlined with dashes
+CHANGELOG_HEADING = re.compile(r"^(\d+\.\d+\.\d+\S*) \(([^)]*)\)\n-+$", re.MULTILINE)
 
-
-def get_release_date() -> tuple[str, str, str]:
-    """Return the release tag, date, and year.
-
-    The ``RELEASE_TAG`` and ``RELEASE_DATE`` environment variables (set by the workflow from
-    the release event) are used when present; otherwise the latest GitHub release is fetched.
-
-    Returns:
-        tuple[str, str, str]: The tag without a leading ``v``, ISO release date, and year.
-    """
-    tag = os.environ.get("RELEASE_TAG", "")
-    published = os.environ.get("RELEASE_DATE", "")
-    if not (tag and published):
-        response = requests.get(GITHUB_API_URL, timeout=10, headers=HEADERS)
-        response.raise_for_status()
-        release_info = response.json()
-        tag = release_info.get("tag_name", "")
-        published = release_info["published_at"]
-
-    release_date = published.split("T")[0]
-    release_year = release_date.split("-")[0]
-    tag_version = tag.lstrip("v")
-    print(f"GitHub release -> tag: {tag}, date: {release_date}")
-    return tag_version, release_date, release_year
+PROSE_YEAR = re.compile(r"(Prahl,\s*S\.\s*\()(\d{4})(\)\.)")
+PROSE_VERSION = re.compile(r"\(Version ([^)]+)\)")
+BIBTEX_KEY_YEAR = re.compile(r"(@software\{\w*?)(\d{4})(\s*,)")  # e.g. @software{package_prahl_2026,
+BIBTEX_YEAR = re.compile(r"(year\s*=\s*\{)(\d{4})(\s*\},)")
+BIBTEX_VERSION = re.compile(r"(version\s*=\s*\{)([^}]+?)(\s*\},)")
 
 
-def get_code_version() -> str:
-    """Extract the package version from ``__init__.py``.
-
-    Returns:
-        str: The package version string.
-    """
-    init_path = Path(REPO) / "__init__.py"
-    if not init_path.exists():
-        raise FileNotFoundError(f"{init_path} not found; cannot read __version__")
-
-    content = init_path.read_text(encoding="utf-8")
-    match = re.search(r"__version__\s*=\s*['\"]([^'\"]+)['\"]", content)
-    if not match:
-        raise RuntimeError(f"Could not find __version__ in {init_path}")
-
-    version = match.group(1).strip()
-    print(f"Version from {init_path} -> {version}")
-    return version
+def code_version() -> str:
+    """Return __version__ from PACKAGE/__init__.py."""
+    init_path = Path(PACKAGE) / "__init__.py"
+    m = re.search(r"__version__\s*=\s*['\"]([^'\"]+)['\"]", init_path.read_text(encoding="utf-8"))
+    if not m:
+        raise RuntimeError(f"Could not find __version__ = 'x.y.z' in {init_path}")
+    return m.group(1).strip()
 
 
-def update_citation(version: str, release_date: str, year: str) -> None:
-    """Update citation metadata in ``CITATION.cff``.
-
-    Args:
-        version (str): Package version to write into the citation file.
-        release_date (str): Release date in ISO ``YYYY-MM-DD`` format.
-        year (str): Four-digit year associated with the release.
-
-    Returns:
-        None: This function updates the citation file in place when needed.
-    """
-    citation_path = Path("CITATION.cff")
-    if not citation_path.exists():
-        print("CITATION.cff not found; skipping citation update.")
-        return
-
-    with citation_path.open("r", encoding="utf-8") as file:
-        cff_data = yaml.safe_load(file)
-
-    if not isinstance(cff_data, dict):
-        raise RuntimeError("CITATION.cff does not contain a top-level mapping.")
-
-    changed = False
-
-    if cff_data.get("date-released") != release_date:
-        cff_data["date-released"] = release_date
-        changed = True
-
-    if cff_data.get("version") != version:
-        cff_data["version"] = version
-        changed = True
-
-    preferred = cff_data.get("preferred-citation")
+def citation_versions() -> dict[str, str]:
+    """Return every version recorded in CITATION.cff and README.rst, keyed by where it is."""
+    found = {}
+    cff = yaml.safe_load(CITATION.read_text(encoding="utf-8"))
+    found["CITATION.cff version"] = str(cff.get("version"))
+    preferred = cff.get("preferred-citation")
     if isinstance(preferred, dict):
-        if str(preferred.get("year")) != year:
-            preferred["year"] = int(year) if year.isdigit() else year
-            changed = True
+        found["CITATION.cff preferred-citation.version"] = str(preferred.get("version"))
 
-        if preferred.get("version") != version:
-            preferred["version"] = version
-            changed = True
-
-        cff_data["preferred-citation"] = preferred
-
-    if changed:
-        with citation_path.open("w", encoding="utf-8") as file:
-            yaml.dump(cff_data, file, sort_keys=False)
-        print(f"CITATION.cff updated -> version: {version}, date: {release_date}")
-    else:
-        print("CITATION.cff already up to date.")
+    text = README.read_text(encoding="utf-8")
+    for i, m in enumerate(PROSE_VERSION.finditer(text), start=1):
+        found[f"README.rst prose citation (Version ...) #{i}"] = m.group(1).strip()
+    for i, m in enumerate(BIBTEX_VERSION.finditer(text), start=1):
+        found[f"README.rst BibTeX version #{i}"] = m.group(2).strip()
+    return found
 
 
-def update_readme(version: str, year: str) -> None:
-    """Update citation references in ``README.rst`` when expected patterns exist.
-
-    Args:
-        version (str): Package version to inject into citation text.
-        year (str): Four-digit release year to inject into citation text.
-
-    Returns:
-        None: This function updates the README in place when needed.
-    """
-    readme_path = Path("README.rst")
-    if not readme_path.exists():
-        print("README.rst not found; skipping README update.")
-        return
-
-    text = readme_path.read_text(encoding="utf-8")
-    original_text = text
-
-    text = re.sub(
-        r"(Prahl,\s*S\.\s*\()(\d{4})(\)\.)",
-        lambda match: f"{match.group(1)}{year}{match.group(3)}",
-        text,
-    )
-    text = re.sub(r"\(Version [^)]+\)", f"(Version {version})", text)
-    text = re.sub(
-        r"(@software\{[A-Za-z0-9_]*_)(\d{4})(\s*,)",
-        lambda match: f"{match.group(1)}{year}{match.group(3)}",
-        text,
-    )
-    text = re.sub(
-        r"(year\s*=\s*\{)(\d{4})(\s*\},)",
-        lambda match: f"{match.group(1)}{year}{match.group(3)}",
-        text,
-    )
-    text = re.sub(
-        r"(version\s*=\s*\{)([^}]+)(\s*\},)",
-        lambda match: f"{match.group(1)}{version}{match.group(3)}",
-        text,
-    )
-
-    if text != original_text:
-        readme_path.write_text(text, encoding="utf-8")
-        print(f"README.rst updated -> version: {version}, year: {year}")
-    else:
-        print("README.rst citation block already up to date.")
+def changelog_top() -> tuple[str, str]:
+    """Return (version, date) of the first release heading in CHANGELOG.rst."""
+    m = CHANGELOG_HEADING.search(CHANGELOG.read_text(encoding="utf-8"))
+    if not m:
+        raise RuntimeError(f"no release heading like '0.6.1 (2026-01-05)' in {CHANGELOG}")
+    return m.group(1), m.group(2)
 
 
-def main() -> None:
-    """Update citation metadata files for a release.
+def check(version: str, tag: str | None) -> list[str]:
+    """Return a list of problems (empty when the tag, CHANGELOG and citations match the version)."""
+    problems = []
+    log_version, log_date = changelog_top()
+    if log_version != version:
+        problems.append(
+            f"CHANGELOG.rst top entry is {log_version}, but __version__ is {version} "
+            f"(bump __version__ in {PACKAGE}/__init__.py, then run `make citation`)"
+        )
+    elif log_date == "unreleased":
+        problems.append(f"CHANGELOG.rst entry for {version} is still '(unreleased)' (run `make citation`)")
+    if tag is not None and tag.removeprefix("v") != version:
+        problems.append(f"release tag {tag} does not match __version__ {version}")
+    found = citation_versions()
+    if not any(k.startswith("README.rst BibTeX") for k in found):
+        problems.append("README.rst has no BibTeX version field")
+    for where, value in found.items():
+        if value != version:
+            problems.append(f"{where} is {value}, but __version__ is {version} (run `make citation`)")
+    return problems
 
-    Returns:
-        None: This function orchestrates the citation metadata update workflow.
-    """
+
+def update(version: str, date: str) -> None:
+    """Write version and date into CITATION.cff and README.rst."""
+    year = date[:4]
+
+    cff = yaml.safe_load(CITATION.read_text(encoding="utf-8"))
+    cff["version"] = version
+    cff["date-released"] = date
+    preferred = cff.get("preferred-citation")
+    if isinstance(preferred, dict):
+        preferred["version"] = version
+        preferred["year"] = int(year)
+    with CITATION.open("w", encoding="utf-8") as f:
+        yaml.dump(cff, f, sort_keys=False, allow_unicode=True)
+
+    text = README.read_text(encoding="utf-8")
+    text = PROSE_YEAR.sub(lambda m: f"{m.group(1)}{year}{m.group(3)}", text)
+    text = PROSE_VERSION.sub(f"(Version {version})", text)
+    text = BIBTEX_KEY_YEAR.sub(lambda m: f"{m.group(1)}{year}{m.group(3)}", text)
+    text = BIBTEX_YEAR.sub(lambda m: f"{m.group(1)}{year}{m.group(3)}", text)
+    text = BIBTEX_VERSION.sub(lambda m: f"{m.group(1)}{version}{m.group(3)}", text)
+    README.write_text(text, encoding="utf-8")
+    print(f"CITATION.cff and README.rst → version {version}, released {date}")
+
+    log_version, log_date = changelog_top()
+    if log_version == version and log_date == "unreleased":
+        heading = f"{version} ({date})"
+        text = CHANGELOG.read_text(encoding="utf-8")
+        text = CHANGELOG_HEADING.sub(f"{heading}\n{'-' * len(heading)}", text, count=1)
+        CHANGELOG.write_text(text, encoding="utf-8")
+        print(f"CHANGELOG.rst → {heading}")
+    elif log_version != version:
+        print(f"warning: CHANGELOG.rst top entry is {log_version}, not {version}; left unchanged", file=sys.stderr)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Parse arguments, then update or check the citation."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
-        "--local",
-        action="store_true",
-        help="use __version__ and today's date instead of the published GitHub release",
-    )
-    args = parser.parse_args()
+    parser.add_argument("--check", action="store_true", help="only check; exit 1 on a mismatch")
+    parser.add_argument("--tag", help="release tag that must match __version__ (with --check)")
+    parser.add_argument("--date", help="release date YYYY-MM-DD (default: today)")
+    args = parser.parse_args(argv)
 
-    version = get_code_version()
-    if args.local:
-        release_date = datetime.date.today().isoformat()
-        year = release_date[:4]
-    else:
-        tag_version, release_date, year = get_release_date()
-        if tag_version != version:
-            raise SystemExit(f"release tag {tag_version} does not match __version__ {version}")
+    version = code_version()
+    if args.check:
+        problems = check(version, args.tag)
+        for problem in problems:
+            print(f"error: {problem}", file=sys.stderr)
+        if not problems:
+            print(f"__version__, changelog, and citation all say {version}")
+        return 1 if problems else 0
 
-    update_citation(version, release_date, year)
-    update_readme(version, year)
+    date = args.date or datetime.date.today().isoformat()
+    datetime.date.fromisoformat(date)  # reject malformed dates
+    update(version, date)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

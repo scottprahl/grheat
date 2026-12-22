@@ -4,6 +4,7 @@
 .github/scripts/__pycache__/
 .jupyterlite.doit.db
 .lite_src/
+.rcheck/
 
 _site/
 CLAUDE.md

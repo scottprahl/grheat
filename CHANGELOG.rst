@@ -1,6 +1,21 @@
 Changelog
 =========
 
+0.6.1 (unreleased)
+------------------
+
+Testing and tooling
+
+* move the Makefile targets shared with other packages to ``common.mk``
+* add ``make citation-check`` and remove the citation workflow; ``make citation`` before tagging
+  now also dates the changelog
+* add ``make html-check``, ``lite-check`` and ``wheel-test-X.Y``, rename ``twine-check`` to
+  ``dist-check``, and run the checks in ``make rcheck`` in parallel
+* publish to PyPI only from a tag, after testing the built wheel
+* replace ``tests/test_all_notebooks.py`` with an MIT-licensed version and include it in the sdist
+* fail the documentation build if a notebook contains an error
+* use a line length of 120
+
 0.6.0 (2026-12-15)
 ------------------
 

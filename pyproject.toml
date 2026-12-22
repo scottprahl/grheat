@@ -58,7 +58,6 @@ dev = [
     "pytest-cov",
     "matplotlib",
     "physverify>=0.11",
-    "requests",
     "PyYAML",
     "ruff",
     "yamllint",
@@ -72,6 +71,7 @@ dev = [
     "libarchive-c",
     "setuptools",
     "jupyterlab",
+    "nbclient",
     "nbconvert",
     "nbformat",
 ]
@@ -91,7 +91,7 @@ Changelog = "https://github.com/scottprahl/grheat/blob/main/CHANGELOG.rst"
 version = {attr = "grheat.__version__"}
 
 [tool.black]
-line-length = 110
+line-length = 120
 target-version = ["py311", "py312", "py313", "py314", "py315"]
 
 [tool.pytest.ini_options]
@@ -102,7 +102,7 @@ addopts = [
 ]
 
 [tool.pylint.format]
-max-line-length = 110
+max-line-length = 120
 
 [tool.pylint."messages control"]
 disable = [
@@ -123,8 +123,8 @@ disable = [
 ]
 
 [tool.ruff]
-line-length = 110
-exclude = [".git", "__pycache__", "docs"]
+line-length = 120
+exclude = [".git", "__pycache__"]
 
 [tool.ruff.lint]
 select = ["D", "E", "F", "W"]
@@ -155,8 +155,8 @@ ignore = [
     ".readthedocs.yaml",
     ".testignore",
     "Makefile",
+    "common.mk",
     "release.txt",
     "docs/**",
     "grheat/jupyter_lite_config.json",
-    "tests/test_all_notebooks.py",
 ]
