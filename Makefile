@@ -5,8 +5,3 @@ RST_API_TARGETS := docs/exponential_column_source.rst docs/exponential_volume_so
 REALCLEAN_PATHS := build
 
 include common.mk
-
-## readme         - Remake images in readme
-.PHONY: readme
-readme:
-	$(RUN) python docs/images/make_readme_images.py
