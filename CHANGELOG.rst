@@ -15,6 +15,7 @@ Testing and tooling
 * replace ``tests/test_all_notebooks.py`` with an MIT-licensed version and include it in the sdist
 * fail the documentation build if a notebook contains an error
 * use a line length of 120
+* rename ``make physverify-test`` to ``make physverify``
 
 0.6.0 (2026-12-15)
 ------------------

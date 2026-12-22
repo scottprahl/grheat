@@ -1,6 +1,6 @@
 """Independent physics verification of grheat (physverify-style checks).
 
-These tests run locally only (``make physverify-test``); pytest's default options and CI skip them.
+These tests run locally only (``make physverify``); pytest's default options and CI skip them.
 
 Every reference below is written from Carslaw & Jaeger, *Conduction of Heat in Solids*, 2nd ed. (1959),
 read from the scanned book (docs/carslaw59 - Conduction of Heat in Solids.pdf), and NOT from grheat code:
