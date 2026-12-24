@@ -276,7 +276,7 @@ Zenodo *concept* DOI: it always resolves to the latest release.  To cite the spe
 you used, open that link, pick your version from the list of versions on the Zenodo page, and
 cite the DOI shown for that release instead.
 
-Prahl, S. (2026). *grheat: a python module for heat transfer Green's functions* (Version 0.6.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.10030669
+Prahl, S. (2026). *grheat: a python module for heat transfer Green's functions* (Version 0.6.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.10030669
 
 BibTeX:
 
@@ -288,7 +288,7 @@ BibTeX:
       url     = {https://github.com/scottprahl/grheat},
       doi     = {10.5281/zenodo.10030669},
       year    = {2026},
-      version = {0.6.0},
+      version = {0.6.1},
       publisher = {Zenodo}
     }
 
